@@ -1,0 +1,265 @@
+/* Map existing Tailwind color utilities to the shared Dario semantic palette. */
+:root {
+  --color-slate-50: var(--dario-surface-2);
+  --color-slate-100: var(--dario-surface-3);
+  --color-slate-200: var(--dario-border);
+  --color-slate-300: var(--dario-border-strong);
+  --color-slate-400: var(--dario-text-disabled);
+  --color-slate-500: var(--dario-muted);
+  --color-slate-600: var(--dario-text-secondary);
+  --color-slate-700: var(--dario-text-secondary);
+  --color-slate-800: var(--dario-text);
+  --color-slate-900: var(--dario-text);
+  --color-slate-950: var(--dario-text);
+
+  --color-gray-50: var(--dario-surface-2);
+  --color-gray-100: var(--dario-surface-3);
+  --color-gray-200: var(--dario-border);
+  --color-gray-300: var(--dario-border-strong);
+  --color-gray-400: var(--dario-text-disabled);
+  --color-gray-500: var(--dario-muted);
+  --color-gray-600: var(--dario-text-secondary);
+  --color-gray-700: var(--dario-text-secondary);
+  --color-gray-800: var(--dario-text);
+  --color-gray-900: var(--dario-text);
+  --color-gray-950: var(--dario-text);
+
+  --color-sky-50: var(--dario-brand-soft);
+  --color-sky-100: var(--dario-brand-soft);
+  --color-sky-200: var(--dario-info-border);
+  --color-sky-300: var(--dario-brand);
+  --color-sky-400: var(--dario-brand);
+  --color-sky-500: var(--dario-brand);
+  --color-sky-600: var(--dario-brand);
+  --color-sky-700: var(--dario-brand-hover);
+  --color-sky-800: var(--dario-info-text);
+  --color-sky-900: var(--dario-info-text);
+  --color-sky-950: var(--dario-info-text);
+
+  --color-blue-50: var(--dario-info-bg);
+  --color-blue-100: var(--dario-info-bg);
+  --color-blue-200: var(--dario-info-border);
+  --color-blue-300: var(--dario-brand);
+  --color-blue-400: var(--dario-brand);
+  --color-blue-500: var(--dario-brand);
+  --color-blue-600: var(--dario-brand);
+  --color-blue-700: var(--dario-brand-hover);
+  --color-blue-800: var(--dario-info-text);
+  --color-blue-900: var(--dario-info-text);
+  --color-blue-950: var(--dario-info-text);
+
+  --color-indigo-50: var(--dario-brand-soft);
+  --color-indigo-100: var(--dario-brand-soft);
+  --color-indigo-200: var(--dario-info-border);
+  --color-indigo-300: var(--dario-brand);
+  --color-indigo-400: var(--dario-brand);
+  --color-indigo-500: var(--dario-brand);
+  --color-indigo-600: var(--dario-brand);
+  --color-indigo-700: var(--dario-brand-hover);
+  --color-indigo-800: var(--dario-info-text);
+  --color-indigo-900: var(--dario-info-text);
+  --color-indigo-950: var(--dario-info-text);
+
+  --color-violet-50: var(--dario-brand-soft);
+  --color-violet-100: var(--dario-brand-soft);
+  --color-violet-200: var(--dario-info-border);
+  --color-violet-300: var(--dario-brand);
+  --color-violet-400: var(--dario-brand);
+  --color-violet-500: var(--dario-brand);
+  --color-violet-600: var(--dario-brand);
+  --color-violet-700: var(--dario-brand-hover);
+  --color-violet-800: var(--dario-info-text);
+  --color-violet-900: var(--dario-info-text);
+  --color-violet-950: var(--dario-info-text);
+
+  --color-emerald-50: var(--dario-success-bg);
+  --color-emerald-100: var(--dario-success-bg);
+  --color-emerald-200: var(--dario-success-border);
+  --color-emerald-300: var(--dario-success);
+  --color-emerald-400: var(--dario-success);
+  --color-emerald-500: var(--dario-success);
+  --color-emerald-600: var(--dario-success-text);
+  --color-emerald-700: var(--dario-success-text);
+  --color-emerald-800: var(--dario-success-text);
+  --color-emerald-900: var(--dario-success-text);
+  --color-emerald-950: var(--dario-success-text);
+
+  --color-green-50: var(--dario-success-bg);
+  --color-green-100: var(--dario-success-bg);
+  --color-green-200: var(--dario-success-border);
+  --color-green-300: var(--dario-success);
+  --color-green-400: var(--dario-success);
+  --color-green-500: var(--dario-success);
+  --color-green-600: var(--dario-success-text);
+  --color-green-700: var(--dario-success-text);
+  --color-green-800: var(--dario-success-text);
+  --color-green-900: var(--dario-success-text);
+  --color-green-950: var(--dario-success-text);
+
+  --color-amber-50: var(--dario-warning-bg);
+  --color-amber-100: var(--dario-warning-bg);
+  --color-amber-200: var(--dario-warning-border);
+  --color-amber-300: var(--dario-warning);
+  --color-amber-400: var(--dario-warning);
+  --color-amber-500: var(--dario-warning);
+  --color-amber-600: var(--dario-warning-text);
+  --color-amber-700: var(--dario-warning-text);
+  --color-amber-800: var(--dario-warning-text);
+  --color-amber-900: var(--dario-warning-text);
+  --color-amber-950: var(--dario-warning-text);
+
+  --color-yellow-50: var(--dario-warning-bg);
+  --color-yellow-100: var(--dario-warning-bg);
+  --color-yellow-200: var(--dario-warning-border);
+  --color-yellow-300: var(--dario-warning);
+  --color-yellow-400: var(--dario-warning);
+  --color-yellow-500: var(--dario-warning);
+  --color-yellow-600: var(--dario-warning-text);
+  --color-yellow-700: var(--dario-warning-text);
+  --color-yellow-800: var(--dario-warning-text);
+  --color-yellow-900: var(--dario-warning-text);
+  --color-yellow-950: var(--dario-warning-text);
+
+  --color-orange-50: var(--dario-warning-bg);
+  --color-orange-100: var(--dario-warning-bg);
+  --color-orange-200: var(--dario-warning-border);
+  --color-orange-300: var(--dario-warning);
+  --color-orange-400: var(--dario-warning);
+  --color-orange-500: var(--dario-warning);
+  --color-orange-600: var(--dario-warning-text);
+  --color-orange-700: var(--dario-warning-text);
+  --color-orange-800: var(--dario-warning-text);
+  --color-orange-900: var(--dario-warning-text);
+  --color-orange-950: var(--dario-warning-text);
+
+  --color-rose-50: var(--dario-danger-bg);
+  --color-rose-100: var(--dario-danger-bg);
+  --color-rose-200: var(--dario-danger-border);
+  --color-rose-300: var(--dario-danger);
+  --color-rose-400: var(--dario-danger);
+  --color-rose-500: var(--dario-danger);
+  --color-rose-600: var(--dario-danger-text);
+  --color-rose-700: var(--dario-danger-text);
+  --color-rose-800: var(--dario-danger-text);
+  --color-rose-900: var(--dario-danger-text);
+  --color-rose-950: var(--dario-danger-text);
+
+  --color-red-50: var(--dario-danger-bg);
+  --color-red-100: var(--dario-danger-bg);
+  --color-red-200: var(--dario-danger-border);
+  --color-red-300: var(--dario-danger);
+  --color-red-400: var(--dario-danger);
+  --color-red-500: var(--dario-danger);
+  --color-red-600: var(--dario-danger-text);
+  --color-red-700: var(--dario-danger-text);
+  --color-red-800: var(--dario-danger-text);
+  --color-red-900: var(--dario-danger-text);
+  --color-red-950: var(--dario-danger-text);
+
+  --color-pink-50: var(--dario-danger-bg);
+  --color-pink-100: var(--dario-danger-bg);
+  --color-pink-200: var(--dario-danger-border);
+  --color-pink-300: var(--dario-danger);
+  --color-pink-400: var(--dario-danger);
+  --color-pink-500: var(--dario-danger);
+  --color-pink-600: var(--dario-danger-text);
+  --color-pink-700: var(--dario-danger-text);
+  --color-pink-800: var(--dario-danger-text);
+  --color-pink-900: var(--dario-danger-text);
+  --color-pink-950: var(--dario-danger-text);
+}
+
+:root[data-theme="dark"] .bg-white {
+  background-color: var(--dario-surface);
+}
+
+:root[data-theme="dark"] [class~="bg-white/70"] {
+  background-color: color-mix(in srgb, var(--dario-surface) 70%, transparent);
+}
+
+:root[data-theme="dark"] [class~="bg-white/90"],
+:root[data-theme="dark"] [class~="bg-white/95"],
+:root[data-theme="dark"] [class~="bg-white/82"] {
+  background-color: color-mix(in srgb, var(--dario-surface) 92%, transparent);
+}
+
+:root[data-theme="dark"] .bg-slate-900,
+:root[data-theme="dark"] .bg-slate-800 {
+  background-color: var(--dario-surface-3);
+}
+
+:root[data-theme="dark"] .bg-slate-950 {
+  background-color: var(--dario-page-bg);
+}
+
+:root[data-theme="dark"] [class~="bg-slate-950/70"] {
+  background-color: var(--dario-dark-overlay);
+}
+
+.dario-print-preview,
+.dario-print-preview .bg-white {
+  background: var(--dario-print-surface) !important;
+  color: var(--dario-print-text) !important;
+}
+
+.dario-print-preview .text-slate-500 { color: var(--dario-print-muted) !important; }
+.dario-print-preview .text-slate-600 { color: var(--dario-print-secondary) !important; }
+.dario-print-preview .text-slate-900 { color: var(--dario-print-text) !important; }
+.dario-print-preview .border-slate-300 { border-color: var(--dario-print-border) !important; }
+
+:root[data-theme="dark"] {
+  --color-slate-300: var(--dario-text-secondary);
+  --color-slate-400: var(--dario-muted);
+  --color-slate-700: var(--dario-text-secondary);
+  --color-slate-800: var(--dario-text);
+  --color-gray-300: var(--dario-text-secondary);
+  --color-gray-400: var(--dario-muted);
+  --color-gray-700: var(--dario-text-secondary);
+  --color-gray-800: var(--dario-text);
+}
+
+:root[data-theme="dark"] .bg-slate-300 {
+  background-color: var(--dario-border-strong);
+}
+
+:root[data-theme="dark"] .border-slate-300 {
+  border-color: var(--dario-border-strong);
+}
+
+:root[data-theme="dark"] .bg-slate-700,
+:root[data-theme="dark"] .bg-slate-800,
+:root[data-theme="dark"] .bg-slate-900 {
+  background-color: var(--dario-surface-3);
+}
+
+:root[data-theme="dark"] .bg-slate-950 {
+  background-color: var(--dario-page-bg);
+}
+
+:root[data-theme="dark"] .bg-rose-600.text-white,
+:root[data-theme="dark"] .bg-rose-700.text-white,
+:root[data-theme="dark"] .bg-red-600.text-white,
+:root[data-theme="dark"] .bg-red-700.text-white {
+  color: var(--dario-on-danger);
+}
+
+:root[data-theme="dark"] .bg-emerald-600.text-white,
+:root[data-theme="dark"] .bg-green-600.text-white {
+  color: var(--dario-on-success);
+}
+
+:root[data-theme="dark"] .bg-amber-600.text-white,
+:root[data-theme="dark"] .bg-yellow-600.text-white {
+  color: var(--dario-on-warning);
+}
+
+:root[data-theme="dark"] .bg-sky-500.text-white,
+:root[data-theme="dark"] .bg-sky-600.text-white,
+:root[data-theme="dark"] .bg-blue-600.text-white,
+:root[data-theme="dark"] .bg-violet-600.text-white {
+  color: var(--dario-on-brand);
+}
+
+:root[data-theme="dark"] [class~="hover:bg-slate-800"]:hover {
+  background-color: var(--dario-surface-2);
+}

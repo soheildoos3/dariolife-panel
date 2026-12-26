@@ -1,0 +1,184 @@
+@theme {
+  --spacing: 0.25rem;
+  --font-sans: "Vazirmatn", Tahoma, "Segoe UI", Arial, sans-serif;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 600;
+  --font-weight-black: 600;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 8px;
+  --radius-xl: 8px;
+  --radius-2xl: 12px;
+  --radius-3xl: 16px;
+}
+
+:root {
+  color-scheme: light;
+  font-family: "Vazirmatn", Tahoma, "Segoe UI", Arial, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --dario-page-bg: #F4F6FA;
+  --dario-surface: #FFFFFF;
+  --dario-surface-2: #F8FAFC;
+  --dario-surface-3: #EEF2F7;
+  --dario-border: #E2E8F0;
+  --dario-border-strong: #CBD5E1;
+  --dario-divider: #EDF1F6;
+  --dario-text: #172033;
+  --dario-text-secondary: #475569;
+  --dario-muted: #64748B;
+  --dario-text-disabled: #94A3B8;
+
+  --dario-brand: #3157C8;
+  --dario-brand-hover: #2849AD;
+  --dario-brand-soft: #E8EEFF;
+  --dario-on-brand: #FFFFFF;
+
+  --dario-success: #166534;
+  --dario-success-bg: #DCFCE7;
+  --dario-success-border: #BBF7D0;
+  --dario-success-text: #166534;
+  --dario-on-success: #FFFFFF;
+  --dario-warning: #92400E;
+  --dario-warning-bg: #FEF3C7;
+  --dario-warning-border: #FDE68A;
+  --dario-warning-text: #92400E;
+  --dario-on-warning: #FFFFFF;
+  --dario-danger: #991B1B;
+  --dario-danger-bg: #FEE2E2;
+  --dario-danger-border: #FECACA;
+  --dario-danger-text: #991B1B;
+  --dario-on-danger: #FFFFFF;
+  --dario-info: #1E40AF;
+  --dario-info-bg: #DBEAFE;
+  --dario-info-border: #BFDBFE;
+  --dario-info-text: #1E40AF;
+  --dario-on-info: #FFFFFF;
+
+  --dario-sidebar-bg: #111C2E;
+  --dario-sidebar-text: #E8EEF8;
+  --dario-sidebar-muted: #A8B4C7;
+  --dario-sidebar-border: rgba(232, 238, 248, .10);
+  --dario-sidebar-hover: rgba(232, 238, 248, .07);
+  --dario-sidebar-active: #1C2D52;
+  --dario-sidebar-active-text: #E8EEF8;
+  --dario-sidebar-logo-bg: #1B2B43;
+  --dario-sidebar-logo-border: rgba(232, 238, 248, .18);
+  --dario-sidebar-icon-bg: rgba(232, 238, 248, .055);
+  --dario-sidebar-active-icon-bg: rgba(138, 167, 255, .14);
+  --dario-sidebar-avatar-bg: #1B2B43;
+  --dario-sidebar-logout-text: #FCA5A5;
+  --dario-sidebar-logout-hover-text: #FECACA;
+  --dario-sidebar-logout-hover-bg: rgba(248, 113, 113, .10);
+  --dario-sidebar-shadow: 0 12px 36px rgba(0, 0, 0, .12);
+  --dario-hero-bg: #111C2E;
+  --dario-hero-text: #E8EEF8;
+  --dario-hero-border: rgba(232, 238, 248, .08);
+  --dario-topbar-shadow: 0 2px 10px rgba(23, 32, 51, .025);
+  --dario-sidebar-user-bg: rgba(232, 238, 248, .045);
+  --dario-print-surface: #FFFFFF;
+  --dario-print-text: #172033;
+  --dario-print-secondary: #475569;
+  --dario-print-muted: #64748B;
+  --dario-print-border: #CBD5E1;
+  --dario-dark-overlay: rgba(11, 18, 32, .78);
+
+  --dario-radius-sm: 4px;
+  --dario-radius-control: 8px;
+  --dario-radius-card: 12px;
+  --dario-radius-modal: 16px;
+  --dario-shadow-card: 0 1px 2px rgba(23, 32, 51, .025), 0 4px 14px rgba(23, 32, 51, .025);
+  --dario-shadow-popover: 0 12px 32px rgba(23, 32, 51, .12);
+  --dario-shadow-modal: 0 18px 48px rgba(23, 32, 51, .18);
+  --dario-focus-ring: 0 0 0 3px rgba(49, 87, 200, .18);
+  --dario-camera-mask: rgba(11, 18, 32, .72);
+
+  /* Backwards-compatible aliases used by existing screens. */
+  --page-bg: var(--dario-page-bg);
+  --panel-border: var(--dario-border);
+  --panel-muted: var(--dario-muted);
+  --panel-brand: var(--dario-text);
+  --dario-accent: var(--dario-brand);
+  --dario-accent-soft: var(--dario-brand-soft);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --dario-page-bg: #0B1220;
+  --dario-surface: #111C2E;
+  --dario-surface-2: #162338;
+  --dario-surface-3: #1B2B43;
+  --dario-border: #29384F;
+  --dario-border-strong: #3A4B64;
+  --dario-divider: #233148;
+  --dario-text: #E8EEF8;
+  --dario-text-secondary: #C4CEDD;
+  --dario-muted: #A8B4C7;
+  --dario-text-disabled: #8290A5;
+
+  --dario-brand: #8AA7FF;
+  --dario-brand-hover: #A0B6FF;
+  --dario-brand-soft: #1C2D52;
+  --dario-on-brand: #0B1220;
+
+  --dario-success: #4ADE80;
+  --dario-success-bg: #123425;
+  --dario-success-border: #1E5A3D;
+  --dario-success-text: #4ADE80;
+  --dario-on-success: #0B1220;
+  --dario-warning: #FBBF24;
+  --dario-warning-bg: #3B2C12;
+  --dario-warning-border: #6B4F1D;
+  --dario-warning-text: #FBBF24;
+  --dario-on-warning: #0B1220;
+  --dario-danger: #F87171;
+  --dario-danger-bg: #3A1D25;
+  --dario-danger-border: #6B2B37;
+  --dario-danger-text: #F87171;
+  --dario-on-danger: #0B1220;
+  --dario-info: #60A5FA;
+  --dario-info-bg: #142D4A;
+  --dario-info-border: #244C7A;
+  --dario-info-text: #60A5FA;
+  --dario-on-info: #0B1220;
+
+  --dario-sidebar-bg: #08101D;
+  --dario-sidebar-text: #E8EEF8;
+  --dario-sidebar-muted: #A8B4C7;
+  --dario-sidebar-border: rgba(232, 238, 248, .09);
+  --dario-sidebar-hover: rgba(232, 238, 248, .06);
+  --dario-sidebar-active: #1C2D52;
+  --dario-sidebar-active-text: #E8EEF8;
+  --dario-sidebar-logo-bg: #1B2B43;
+  --dario-sidebar-logo-border: rgba(232, 238, 248, .18);
+  --dario-sidebar-icon-bg: rgba(232, 238, 248, .055);
+  --dario-sidebar-active-icon-bg: rgba(138, 167, 255, .14);
+  --dario-sidebar-avatar-bg: #1B2B43;
+  --dario-sidebar-logout-text: #FCA5A5;
+  --dario-sidebar-logout-hover-text: #FECACA;
+  --dario-sidebar-logout-hover-bg: rgba(248, 113, 113, .10);
+  --dario-sidebar-shadow: 0 12px 36px rgba(0, 0, 0, .12);
+  --dario-hero-bg: #111C2E;
+  --dario-hero-text: #E8EEF8;
+  --dario-hero-border: rgba(232, 238, 248, .08);
+  --dario-topbar-shadow: 0 2px 10px rgba(23, 32, 51, .025);
+  --dario-sidebar-user-bg: rgba(232, 238, 248, .045);
+  --dario-print-surface: #FFFFFF;
+  --dario-print-text: #172033;
+  --dario-print-secondary: #475569;
+  --dario-print-muted: #64748B;
+  --dario-print-border: #CBD5E1;
+  --dario-dark-overlay: rgba(11, 18, 32, .78);
+
+  --dario-shadow-card: 0 1px 2px rgba(0, 0, 0, .10), 0 4px 14px rgba(0, 0, 0, .08);
+  --dario-shadow-popover: 0 12px 32px rgba(0, 0, 0, .28);
+  --dario-shadow-modal: 0 18px 48px rgba(0, 0, 0, .38);
+  --dario-focus-ring: 0 0 0 3px rgba(138, 167, 255, .24);
+  --dario-camera-mask: rgba(11, 18, 32, .82);
+}

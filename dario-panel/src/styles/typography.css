@@ -1,0 +1,55 @@
+html,
+body,
+button,
+input,
+select,
+textarea {
+  font-family: "Vazirmatn", Tahoma, "Segoe UI", Arial, sans-serif;
+}
+
+body {
+  color: var(--dario-text);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+h1,
+.dario-page-title {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: -.02em;
+}
+
+h2 {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+h3 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+[class~="text-[10px]"] {
+  font-size: 11px !important;
+  line-height: 1.6;
+}
+
+[class~="text-[11px]"] {
+  font-size: 12px !important;
+  line-height: 1.65;
+}
+
+[class~="text-[12px]"] {
+  font-size: 13px !important;
+  line-height: 1.7;
+}
+
+.tabular-nums,
+.font-mono,
+[dir="ltr"] {
+  font-variant-numeric: tabular-nums;
+}

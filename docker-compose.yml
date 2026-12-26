@@ -1,0 +1,89 @@
+name: dario-erp
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-dario}
+      POSTGRES_USER: ${POSTGRES_USER:-dario}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - dario_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    restart: unless-stopped
+    stop_grace_period: 60s
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: "postgresql+asyncpg://${POSTGRES_USER:-dario}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}@db:5432/${POSTGRES_DB:-dario}"
+      DEBUG: ${DEBUG:-true}
+      BOOTSTRAP_TOKEN: ${BOOTSTRAP_TOKEN:-}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in the root .env file}
+      WARRANTY_ACTIVATION_SECRET: ${WARRANTY_ACTIVATION_SECRET:?Set WARRANTY_ACTIVATION_SECRET in the root .env file}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      ACCESS_TOKEN_MINUTES: ${ACCESS_TOKEN_MINUTES:-480}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://localhost:5174}
+      MEDIA_DIR: /app/storage/media
+      MAX_IMAGE_SIZE_MB: ${MAX_IMAGE_SIZE_MB:-10}
+      WARRANTY_BASE_URL: ${WARRANTY_BASE_URL:-http://localhost:5174/warranty}
+      PANEL_BASE_URL: ${PANEL_BASE_URL:-http://localhost:8080}
+      WARRANTY_TIMEZONE: ${WARRANTY_TIMEZONE:-Asia/Tehran}
+      ATTENDANCE_TIMEZONE: ${ATTENDANCE_TIMEZONE:-Asia/Tehran}
+      WARRANTY_REFRESH_SECONDS: ${WARRANTY_REFRESH_SECONDS:-3600}
+      REPORT_FONT_PATH: ${REPORT_FONT_PATH:-}
+    volumes:
+      - dario_media:/app/storage/media
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4)"]
+      interval: 15s
+      timeout: 6s
+      retries: 10
+      start_period: 90s
+    init: true
+    restart: unless-stopped
+    stop_grace_period: 45s
+
+  panel:
+    build:
+      context: ./dario-panel
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE: /api
+        VITE_WARRANTY_BASE_URL: ${WARRANTY_BASE_URL:-http://localhost:5174/warranty}
+        VITE_ATTENDANCE_TIMEZONE: ${ATTENDANCE_TIMEZONE:-Asia/Tehran}
+    ports:
+      - "${PANEL_BIND:-127.0.0.1}:${PANEL_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  warranty:
+    build:
+      context: ./dario-warranty
+      dockerfile: Dockerfile
+      args:
+        VITE_API_ORIGIN: ""
+    ports:
+      - "${WARRANTY_BIND:-127.0.0.1}:${WARRANTY_PORT:-5174}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  dario_postgres:
+  dario_media:

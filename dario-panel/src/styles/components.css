@@ -1,0 +1,464 @@
+@layer components {
+  .dario-card {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--dario-border);
+    border-radius: var(--dario-radius-card);
+    background: var(--dario-surface);
+    box-shadow: var(--dario-shadow-card);
+  }
+
+  .dario-card-header {
+    border-bottom: 1px solid var(--dario-divider);
+    background: var(--dario-surface-2);
+  }
+
+  .dario-control {
+    min-height: 44px;
+    border: 1px solid var(--dario-border);
+    border-radius: var(--dario-radius-control);
+    background: var(--dario-surface);
+    color: var(--dario-text);
+  }
+
+  .dario-control:focus {
+    border-color: var(--dario-brand);
+    outline: none;
+    box-shadow: var(--dario-focus-ring);
+  }
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  color: var(--dario-text);
+  border-color: var(--dario-border);
+  background-color: var(--dario-surface);
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+select {
+  min-height: 44px;
+  border-radius: var(--dario-radius-control);
+}
+
+textarea {
+  min-height: 96px;
+  border-radius: var(--dario-radius-control);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--dario-text-disabled);
+  opacity: 1;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--dario-brand);
+  outline: none;
+  box-shadow: var(--dario-focus-ring);
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+  color: var(--dario-text-disabled);
+  background: var(--dario-surface-3);
+  cursor: not-allowed;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+.dario-dashboard-hero {
+  border: 1px solid var(--dario-hero-border);
+  border-radius: var(--dario-radius-card);
+  background: var(--dario-hero-bg);
+  color: var(--dario-hero-text);
+}
+
+.dario-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  border-bottom: 1px solid var(--dario-border);
+  background: color-mix(in srgb, var(--dario-surface) 94%, transparent);
+  box-shadow: var(--dario-topbar-shadow);
+  backdrop-filter: blur(14px);
+}
+
+.dario-topbar-search {
+  min-height: 42px;
+  border: 1px solid var(--dario-border);
+  border-radius: var(--dario-radius-control);
+  background: var(--dario-surface-2);
+  color: var(--dario-text);
+}
+
+.dario-topbar-search:focus {
+  border-color: var(--dario-brand);
+  background: var(--dario-surface);
+  box-shadow: var(--dario-focus-ring);
+}
+
+.dario-search-results,
+.dario-theme-menu {
+  border: 1px solid var(--dario-border);
+  border-radius: 12px;
+  background: var(--dario-surface);
+  box-shadow: var(--dario-shadow-popover);
+  color: var(--dario-text);
+}
+
+.dario-theme-trigger {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid var(--dario-border);
+  border-radius: var(--dario-radius-control);
+  background: var(--dario-surface);
+  color: var(--dario-text-secondary);
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.dario-theme-trigger:hover {
+  border-color: var(--dario-border-strong);
+  background: var(--dario-surface-2);
+  color: var(--dario-text);
+}
+
+.dario-theme-option {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: var(--dario-text-secondary);
+  text-align: right;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.dario-theme-option:hover {
+  background: var(--dario-surface-2);
+  color: var(--dario-text);
+}
+
+.dario-theme-option[aria-checked="true"] {
+  background: var(--dario-brand-soft);
+  color: var(--dario-brand);
+  font-weight: 600;
+}
+
+.dario-sidebar {
+  border-left: 1px solid var(--dario-sidebar-border);
+  background: var(--dario-sidebar-bg);
+  color: var(--dario-sidebar-text);
+  box-shadow: var(--dario-sidebar-shadow);
+}
+
+.dario-sidebar-header {
+  position: relative;
+  display: flex;
+  height: 76px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--dario-sidebar-border);
+  padding-inline: 16px;
+}
+
+.dario-sidebar-brand {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.dario-sidebar-logo {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid var(--dario-sidebar-logo-border);
+  border-radius: 10px;
+  background: var(--dario-sidebar-logo-bg);
+  color: var(--dario-sidebar-text);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.dario-sidebar-title {
+  color: var(--dario-sidebar-text);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+
+.dario-sidebar-subtitle {
+  margin-top: 2px;
+  color: var(--dario-sidebar-muted);
+  font-size: 10px;
+  letter-spacing: .08em;
+}
+
+.dario-sidebar-toggle,
+.dario-sidebar-close {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--dario-sidebar-muted);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.dario-sidebar-toggle:hover,
+.dario-sidebar-close:hover {
+  background: var(--dario-sidebar-hover);
+  color: var(--dario-sidebar-text);
+}
+
+.dario-sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 10px;
+}
+
+.dario-sidebar-group {
+  margin-bottom: 22px;
+}
+
+.dario-sidebar-group-label {
+  margin: 0 10px 8px;
+  color: var(--dario-sidebar-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.dario-sidebar-link {
+  position: relative;
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+  border-radius: 8px;
+  padding: 6px 10px;
+  color: var(--dario-sidebar-muted);
+  font-size: 13px;
+  font-weight: 500;
+  outline: none;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.dario-sidebar-link:hover {
+  background: var(--dario-sidebar-hover);
+  color: var(--dario-sidebar-text);
+}
+
+.dario-sidebar-link.is-active {
+  background: var(--dario-sidebar-active);
+  color: var(--dario-sidebar-active-text);
+  font-weight: 600;
+}
+
+.dario-sidebar-link.is-active::before {
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--dario-brand);
+  content: "";
+}
+
+.dario-sidebar-icon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--dario-sidebar-icon-bg);
+  color: var(--dario-sidebar-muted);
+}
+
+.dario-sidebar-link.is-active .dario-sidebar-icon {
+  background: var(--dario-sidebar-active-icon-bg);
+  color: var(--dario-brand-hover);
+}
+
+.dario-sidebar-label {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dario-sidebar-chevron {
+  flex-shrink: 0;
+  color: var(--dario-sidebar-muted);
+  opacity: 0;
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+
+.dario-sidebar-link:hover .dario-sidebar-chevron,
+.dario-sidebar-link.is-active .dario-sidebar-chevron {
+  opacity: 1;
+}
+
+.dario-sidebar-user {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  border: 1px solid var(--dario-sidebar-border);
+  border-radius: 10px;
+  background: var(--dario-sidebar-user-bg);
+  padding: 10px;
+}
+
+.dario-sidebar-avatar {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid var(--dario-sidebar-logo-border);
+  border-radius: 8px;
+  background: var(--dario-sidebar-avatar-bg);
+  color: var(--dario-sidebar-text);
+  font-weight: 600;
+}
+
+.dario-sidebar-user-name {
+  overflow: hidden;
+  color: var(--dario-sidebar-text);
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dario-sidebar-user-role {
+  margin-top: 3px;
+  color: var(--dario-sidebar-muted);
+  font-size: 11px;
+}
+
+.dario-sidebar-logout {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  align-items: center;
+  gap: 9px;
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: var(--dario-sidebar-logout-text);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: right;
+}
+
+.dario-sidebar-logout:hover {
+  background: var(--dario-sidebar-logout-hover-bg);
+  color: var(--dario-sidebar-logout-hover-text);
+}
+
+@media (max-width: 1023px) {
+  .dario-sidebar-toggle {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dario-sidebar-link,
+  .dario-theme-trigger,
+  .dario-theme-option {
+    transition: none;
+  }
+}
+
+
+.dario-camera-mask { box-shadow: 0 0 0 999px var(--dario-camera-mask); }
+
+@media (min-width: 1024px) {
+  /* The close (X) control belongs to the mobile drawer only. */
+  .dario-sidebar-close {
+    display: none;
+  }
+
+  /* Keep the desktop collapse control in a reserved slot on the left side
+     of the header so it never competes with the brand or its text. */
+  .dario-sidebar:not(.is-collapsed) .dario-sidebar-header {
+    padding-left: 58px;
+  }
+
+  .dario-sidebar:not(.is-collapsed) .dario-sidebar-toggle {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    width: 36px;
+    height: 36px;
+    transform: translateY(-50%);
+  }
+
+  /* Keep the brand mark centered and reserve a separate hit-area for the toggle
+     when the sidebar is reduced to its narrow rail. */
+  .dario-sidebar.is-collapsed .dario-sidebar-header {
+    height: 82px;
+    position: relative;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 8px;
+  }
+
+  .dario-sidebar.is-collapsed .dario-sidebar-brand {
+    width: 100%;
+    justify-content: center;
+    gap: 0;
+  }
+
+  /* The expand control sits below the brand mark, never on top of it. */
+  .dario-sidebar.is-collapsed .dario-sidebar-toggle {
+    position: static;
+    inset: auto;
+    z-index: auto;
+    width: 30px;
+    height: 26px;
+    transform: none;
+    background: transparent;
+  }
+
+  .dario-sidebar.is-collapsed .dario-sidebar-logo {
+    width: 32px;
+    height: 32px;
+  }
+  .dario-sidebar.is-collapsed .dario-sidebar-link {
+    justify-content: center;
+    padding-inline: 4px;
+  }
+
+  .dario-sidebar.is-collapsed .dario-sidebar-user {
+    justify-content: center;
+    padding-inline: 4px;
+  }
+
+  .dario-sidebar.is-collapsed .dario-sidebar-logout {
+    justify-content: center;
+    padding-inline: 0;
+  }
+}

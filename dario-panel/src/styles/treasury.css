@@ -1,0 +1,277 @@
+/* Treasury workspace — Calm Premium Enterprise, scoped to this page. */
+.dario-treasury {
+  min-width: 0;
+  color: var(--dario-text);
+}
+
+.dario-treasury .dario-card,
+.dario-treasury .dario-card-header,
+.dario-treasury details,
+.dario-treasury form {
+  border-color: var(--dario-border);
+}
+
+.dario-treasury .dario-card,
+.dario-treasury form.rounded-2xl {
+  background: var(--dario-surface);
+  box-shadow: var(--dario-shadow-card);
+}
+
+.dario-treasury .dario-card-header {
+  background: var(--dario-surface-2);
+}
+
+.dario-treasury .text-slate-950,
+.dario-treasury .text-slate-900,
+.dario-treasury .text-slate-800,
+.dario-treasury .text-slate-700,
+.dario-treasury .text-slate-600 {
+  color: var(--dario-text) !important;
+}
+.dario-treasury .text-slate-500,
+.dario-treasury .text-slate-400 {
+  color: var(--dario-muted) !important;
+}
+.dario-treasury .bg-white,
+.dario-treasury .bg-slate-50,
+.dario-treasury .bg-slate-100 {
+  background-color: var(--dario-surface-2) !important;
+}
+.dario-treasury .border-slate-100,
+.dario-treasury .border-slate-200,
+.dario-treasury .border-slate-200\/80 {
+  border-color: var(--dario-border) !important;
+}
+.dario-treasury .border-sky-100,
+.dario-treasury .border-sky-200,
+.dario-treasury .border-amber-100,
+.dario-treasury .border-amber-200,
+.dario-treasury .border-rose-200,
+.dario-treasury .border-violet-200 {
+  border-color: var(--dario-border) !important;
+}
+.dario-treasury .bg-sky-50\/70,
+.dario-treasury .bg-amber-50\/70,
+.dario-treasury .bg-amber-50,
+.dario-treasury .bg-sky-50,
+.dario-treasury .bg-rose-50 {
+  background: var(--dario-surface-2) !important;
+}
+.dario-treasury .text-sky-950,
+.dario-treasury .text-amber-950,
+.dario-treasury .text-amber-900,
+.dario-treasury .text-rose-900 {
+  color: var(--dario-text-secondary) !important;
+}
+.dario-treasury .text-sky-700 { color: var(--dario-brand) !important; }
+.dario-treasury .text-rose-700 { color: var(--dario-danger) !important; }
+.dario-treasury .text-emerald-700 { color: var(--dario-success) !important; }
+
+.dario-treasury .dario-treasury-kpis {
+  align-items: stretch;
+}
+.dario-treasury .dario-treasury-kpi {
+  min-height: 92px;
+  border-radius: var(--dario-radius-card);
+  border-color: var(--dario-border);
+  background: var(--dario-surface);
+  box-shadow: var(--dario-shadow-card);
+}
+.dario-treasury .dario-treasury-kpi p:first-child {
+  color: var(--dario-text);
+  font-size: clamp(1rem, 1.5vw, 1.35rem);
+  line-height: 1.5;
+}
+.dario-treasury .dario-treasury-kpi p:last-child {
+  white-space: normal;
+  color: var(--dario-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.dario-treasury .dario-treasury-kpi > span {
+  background: var(--dario-brand-soft) !important;
+  color: var(--dario-brand) !important;
+}
+
+.dario-treasury-tabs [role="tablist"] {
+  gap: 5px;
+  padding: 5px;
+  border-color: var(--dario-border);
+  border-radius: var(--dario-radius-card);
+  background: var(--dario-surface);
+  box-shadow: var(--dario-shadow-card);
+}
+.dario-treasury-tabs [role="tab"] {
+  min-height: 44px;
+  border-radius: 8px;
+  padding-inline: 16px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.dario-treasury-tabs [role="tab"][aria-selected="false"] {
+  color: var(--dario-text-secondary);
+}
+.dario-treasury-tabs [role="tab"][aria-selected="false"]:hover {
+  background: var(--dario-surface-2);
+  color: var(--dario-text);
+}
+
+.dario-treasury .dario-treasury-note {
+  border-radius: var(--dario-radius-card);
+  font-size: 13px;
+}
+.dario-treasury .dario-treasury-note-neutral {
+  color: var(--dario-text-secondary);
+  border-color: var(--dario-border);
+  background: var(--dario-surface-2);
+}
+.dario-treasury .dario-treasury-note-info {
+  color: var(--dario-info-text);
+  border-color: var(--dario-info-border);
+  background: var(--dario-info-bg);
+}
+.dario-treasury .dario-treasury-note-warning {
+  color: var(--dario-warning-text);
+  border-color: var(--dario-warning-border);
+  background: var(--dario-warning-bg);
+}
+
+.dario-treasury .dario-treasury-queue-card {
+  display: block;
+  min-width: 0;
+  min-height: 132px;
+  border: 1px solid var(--dario-border);
+  border-radius: var(--dario-radius-card);
+  background: var(--dario-surface);
+  padding: 16px;
+  text-align: right;
+  box-shadow: var(--dario-shadow-card);
+  transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+}
+.dario-treasury .dario-treasury-queue-card:hover {
+  border-color: var(--dario-brand);
+  background: var(--dario-surface-2);
+}
+.dario-treasury .dario-treasury-queue-card:focus-visible {
+  outline: none;
+  box-shadow: var(--dario-focus-ring);
+}
+.dario-treasury .dario-treasury-queue-card strong {
+  display: block;
+  margin-top: 8px;
+  color: var(--dario-text);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.dario-treasury .dario-treasury-queue-card span {
+  color: var(--dario-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.dario-treasury details.group {
+  overflow: clip;
+  border: 1px solid var(--dario-border);
+  border-radius: var(--dario-radius-card);
+  background: var(--dario-surface);
+  box-shadow: var(--dario-shadow-card);
+  padding: 12px 16px;
+}
+.dario-treasury details.group > summary {
+  min-height: 52px;
+  color: var(--dario-text);
+}
+.dario-treasury details.group > summary strong {
+  color: var(--dario-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.dario-treasury details.group > summary span {
+  line-height: 1.7;
+}
+.dario-treasury details.group > summary > span:last-child {
+  background: var(--dario-surface-3);
+  color: var(--dario-brand);
+}
+.dario-treasury details.group > div {
+  border-top: 1px solid var(--dario-divider);
+  margin-top: 10px;
+  padding-top: 16px;
+}
+
+.dario-treasury form {
+  border-radius: var(--dario-radius-card);
+  background: var(--dario-surface);
+  box-shadow: none;
+}
+.dario-treasury form label,
+.dario-treasury .dario-treasury-field-label {
+  color: var(--dario-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.7;
+}
+.dario-treasury form input:not([type="checkbox"]):not([type="radio"]),
+.dario-treasury form select,
+.dario-treasury form textarea,
+.dario-treasury .dario-treasury-field-label input {
+  min-height: 46px;
+  border-color: var(--dario-border);
+  border-radius: var(--dario-radius-control);
+  background: var(--dario-surface);
+  color: var(--dario-text);
+  font-size: 14px;
+}
+.dario-treasury form textarea { min-height: 104px; }
+.dario-treasury form input:focus,
+.dario-treasury form select:focus,
+.dario-treasury form textarea:focus {
+  border-color: var(--dario-brand);
+  box-shadow: var(--dario-focus-ring);
+}
+.dario-treasury form p,
+.dario-treasury form label span {
+  line-height: 1.7;
+}
+.dario-treasury form button[type="submit"] {
+  min-height: 44px;
+  background: var(--dario-brand);
+  color: var(--dario-on-brand);
+  border-radius: var(--dario-radius-control);
+  font-size: 13px;
+  font-weight: 600;
+}
+.dario-treasury form button[type="submit"]:hover:not(:disabled) { background: var(--dario-brand-hover); }
+.dario-treasury form button[type="submit"]:disabled { opacity: .55; }
+
+.dario-treasury table tbody tr:hover td {
+  background: var(--dario-surface-2);
+}
+.dario-treasury .dario-card-header h2 {
+  color: var(--dario-text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+@media (max-width: 560px) {
+  .dario-treasury-tabs [role="tab"] { min-height: 42px; padding-inline: 12px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dario-treasury *,
+  .dario-treasury *::before,
+  .dario-treasury *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+.dario-treasury .dario-records-state {
+  color: var(--dario-muted);
+  line-height: 1.8;
+}
+.dario-treasury .dario-records-state.is-error {
+  color: var(--dario-danger);
+}
