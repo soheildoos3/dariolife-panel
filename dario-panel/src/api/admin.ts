@@ -144,17 +144,7 @@ export const adminApi = {
     apiRequest<EmployeeProfile>(`/hr/employees/${id}`, { method: 'PATCH', body: jsonBody(p) }),
 
   backupDatabase: () => apiDownload('/system/backup/database', 'dario-full-backup.zip'),
-  backupDatabaseOnly: () => apiDownload('/system/backup/database-only', 'dario-database-only.zip'),
-  backupDatabaseSql: () => apiDownload('/system/backup/database-sql', 'dario-database-only.sql'),
-  restoreDatabase: (file: File) => {
-    const form = new FormData();
-    form.append('file', file);
-    form.append('confirmation', 'بازیابی کامل');
-    return apiRequest<{ ok: boolean; rows: number; tables: number; media: number; revision: string; row_count: number; message: string }>(
-      '/system/backup/restore',
-      { method: 'POST', body: form },
-    );
-  },
+  backupDatabaseOnly: () => apiDownload('/system/backup/database-sql', 'dario-database-only.sql'),
   exportReport: (
     report: 'inventory' | 'items' | 'movements' | 'sales' | 'inbound',
     format: 'xlsx' | 'pdf',

@@ -86,6 +86,15 @@ export function JalaliTextInput({ value, onChange, placeholder = '۱۴۰۵/۰۸/
 }
 
 
+export type PurchaseLineDraft = {
+  material_id: string;
+  location_id: string;
+  quantity: string;
+  unit_cost: string;
+  freight_cost: string;
+};
+
+
 export function WorkflowDisclosure({ title, description, defaultOpen = false, children }: {
   title: string;
   description: string;

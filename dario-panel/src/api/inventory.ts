@@ -1,19 +1,17 @@
 import { normalizeScanIdentifier } from '../lib/scan';
 import type { PageResult, InventorySaleSearchRow } from './paging';
 import { apiRequest, jsonBody } from '../lib/api';
-import type { ProductDefaultLocation, ProductItem, ProductionCostComponentInput, SalesSummary, Stock, StockMovement, StockMovementType, StockReservation, ProductStockSummary } from './types';
+import type { ProductDefaultLocation, ProductItem, SalesSummary, Stock, StockMovement, StockMovementType, StockReservation, ProductStockSummary } from './types';
 
 export type WarrantyType = 'store' | 'company' | 'none';
 export type ProductItemPayload = {
   variant_id: number; serial_number?: string | null; location_id?: number | null;
   warehouse_id?: number | null; received_at?: string | null;
   warranty_type?: WarrantyType | null; warranty_months?: number | null; warranty_provider?: string | null;
-  unit_cost_breakdown?: ProductionCostComponentInput[];
 };
 export type ProductItemBatchPayload = {
   variant_id:number; count:number; location_id?:number|null; warehouse_id?:number|null; received_at?:string|null;
   warranty_type?: WarrantyType | null; warranty_months?: number | null; warranty_provider?: string | null;
-  unit_cost_breakdown?: ProductionCostComponentInput[];
 };
 export type MovementPayload = {
   item_id?: number | null; variant_id: number; location_id?: number | null; type: StockMovementType; quantity: number;

@@ -208,9 +208,7 @@ export function SectionTabs({ active, onChange, tabs }: { active: string; onChan
 }
 
 const localDate = new Date();
-const tehranTodayParts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(localDate);
-const tehranTodayPart = (type: string) => tehranTodayParts.find((part) => part.type === type)?.value || '';
-export const today = `${tehranTodayPart('year')}-${tehranTodayPart('month')}-${tehranTodayPart('day')}`;
+export const today = `${localDate.getFullYear()}-${String(localDate.getMonth() + 1).padStart(2, '0')}-${String(localDate.getDate()).padStart(2, '0')}`;
 export const idField = (label = 'شناسه رکورد', name = 'id'): FieldDef => ({ name, label, kind: 'number' });
 export const moneyField = (label = 'مبلغ', name = 'amount'): FieldDef => ({ name, label, kind: 'number', hint: 'مبلغ را با واحد پولی تنظیم‌شده در سیستم وارد کن.' });
 export const dateField = (label = 'تاریخ', name = 'date', required = true): FieldDef => ({ name, label, kind: 'date', initial: today, required, placeholder: '۱۴۰۵/۰۸/۱۸', hint: 'تاریخ شمسی را به شکل سال/ماه/روز وارد کنید؛ پیش‌فرض امروز است.' });

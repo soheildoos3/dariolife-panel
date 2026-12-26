@@ -175,6 +175,7 @@ function BatchQCPanel({groups,loading}:{groups:QCPendingGroup[];loading:boolean}
       await Promise.all([
         client.invalidateQueries({queryKey:['quality']}),
         client.invalidateQueries({queryKey:['inventory']}),
+        client.invalidateQueries({queryKey:['manufacturing','orders']}),
         client.invalidateQueries({queryKey:['tailor-works']}),
       ]);
       setVariantId(0);setQuantity(20);setFailedQuantity(0);setDefect('');setSeverity(null);setFailureAction('rework');setWasteClass('normal');setNotes('');setEventDateTime(currentTehranDateTime());
@@ -260,6 +261,7 @@ function QCModal({ open, close, item }: { open: boolean; close: () => void; item
       await Promise.all([
         client.invalidateQueries({ queryKey: ['quality'] }),
         client.invalidateQueries({ queryKey: ['inventory'] }),
+        client.invalidateQueries({ queryKey: ['manufacturing', 'orders'] }),
         client.invalidateQueries({ queryKey: ['tailor-works'] }),
       ]);
       close();
