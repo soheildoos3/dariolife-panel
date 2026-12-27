@@ -1,5 +1,5 @@
 from datetime import datetime, timezone, timedelta
-import html
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
@@ -437,9 +437,13 @@ async def public_warranty_activate(serial: str, payload: PublicWarrantyActivate,
         raise HTTPException(409, str(exc)) from exc
 
 
-@public_router.get("/warranty/{serial}", response_class=HTMLResponse)
+@public_router.get("/warranty/{serial}")
 async def legacy_public_warranty(serial: str, request: Request, db: AsyncSession = Depends(get_db)):
-    """Compatibility page for QR codes printed by older releases."""
+    """Redirect legacy QR links directly into the warranty SPA on the panel origin.
+
+    Keeping the browser on the panel origin is important: staff authentication cookies
+    are host-only and cannot be shared with the separate *.vercel.app warranty project.
+    """
     service = WarrantyService(db)
     obj = await service.get_by_serial(serial)
     if obj is None:
@@ -448,21 +452,10 @@ async def legacy_public_warranty(serial: str, request: Request, db: AsyncSession
             "<h2>گارانتی یافت نشد</h2><p>این سریال در سیستم Dario ثبت نشده است.</p></body></html>",
             status_code=404,
         )
-    data = await service.public_payload(obj)
-    await db.commit()
-    status_text = {
-        "inactive": "در انبار / غیرفعال",
-        "grace": "در مهلت فعال‌سازی",
-        "active": "فعال",
-        "expired": "منقضی",
-        "void": "باطل",
-        "returned": "مرجوع‌شده",
-        "not_applicable": "بدون گارانتی",
-    }.get(data["status"], data["status"])
+
     configured = await service.base_url()
-    react_url = f"{resolve_warranty_base(configured, str(request.base_url))}/{html.escape(serial)}"
-    return HTMLResponse(
-        f"""<!doctype html><html dir='rtl'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
-        <title>شناسه محصول Dario</title><style>body{{font-family:Tahoma,sans-serif;background:#f8fafc;margin:0;padding:24px;color:#0f172a}}.card{{max-width:520px;margin:40px auto;background:#fff;padding:24px;border-radius:22px;box-shadow:0 12px 35px #0f172a18}}a{{display:block;margin-top:20px;background:#0f172a;color:#fff;padding:12px;border-radius:12px;text-align:center;text-decoration:none}}</style></head>
-        <body><div class='card'><h2>شناسنامه محصول Dario</h2><p>شماره: <b dir='ltr'>{html.escape(serial)}</b></p><p>وضعیت: <b>{html.escape(status_text)}</b></p><a href='{react_url}'>باز کردن صفحه جدید گارانتی</a></div></body></html>"""
+    destination = (
+        f"{resolve_warranty_base(configured, str(request.base_url))}/"
+        f"{quote(serial, safe='')}"
     )
+    return RedirectResponse(destination, status_code=307)

@@ -13,6 +13,18 @@
       "destination": "https://dariolife-panel-i7uy.vercel.app/q/:path*"
     },
     {
+      "source": "/assets/:path*",
+      "destination": "https://dariolife-panel-kuau.vercel.app/assets/:path*"
+    },
+    {
+      "source": "/warranty/:serial",
+      "destination": "https://dariolife-panel-kuau.vercel.app/warranty/:serial"
+    },
+    {
+      "source": "/product/:serial",
+      "destination": "https://dariolife-panel-kuau.vercel.app/product/:serial"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
