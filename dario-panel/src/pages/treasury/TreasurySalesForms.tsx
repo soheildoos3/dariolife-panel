@@ -547,7 +547,7 @@ export function CollectionReceiptForm({ invoiceOptions, invoiceId, onInvoiceChan
             {existingInstallments.map((row) => {
               const remaining = Math.max(0, Number(row.amount || 0) - Number(row.paid_amount || 0));
               return <option key={String(row.id)} value={String(row.id)} disabled={remaining <= 0}>
-                قسط {numberFa(row.sequence)} · سررسید {isoToJalali(row.due_on) || valueText(typeof row.due_on === 'string' ? row.due_on : '')} · مانده {moneyDisplay(remaining)}
+                قسط {numberFa(String(row.sequence ?? 0))} · سررسید {isoToJalali(row.due_on) || valueText(typeof row.due_on === 'string' ? row.due_on : '')} · مانده {moneyDisplay(remaining)}
               </option>;
             })}
           </select>
