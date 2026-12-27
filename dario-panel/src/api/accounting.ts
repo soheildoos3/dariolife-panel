@@ -17,9 +17,8 @@ export const accountingApi={
   createJournalDraft:(p:JournalPayload)=>apiRequest<JournalEntry>('/accounting/journals',{method:'POST',body:jsonBody(p)}),
   finalizeJournal:(id:number)=>apiRequest<JournalEntry>(`/accounting/journals/${id}/post`,{method:'POST'}),
   reverseJournal:(id:number)=>apiRequest<JournalEntry>(`/accounting/journals/${id}/reverse`,{method:'POST'}),
-  inventoryImpairment:(p:{inventory_account_code:'1300'|'1310'|'1320'|'1330'|'1340';amount:number;reference:string;description?:string|null})=>apiRequest<JournalEntry>('/accounting/period-adjustments/inventory-impairment',{method:'POST',body:jsonBody(p)}),
-  overheadVariance:(p:{actual_overhead:number;absorbed_overhead:number;cogs_share_percent:number;reference:string;description?:string|null})=>apiRequest<JournalEntry>('/accounting/period-adjustments/overhead-variance',{method:'POST',body:jsonBody(p)}),
+  inventoryImpairment:(p:{inventory_account_code:'1310'|'1320'|'1330'|'1340';amount:number;reference:string;description?:string|null})=>apiRequest<JournalEntry>('/accounting/period-adjustments/inventory-impairment',{method:'POST',body:jsonBody(p)}),
   audit:()=>apiRequest<AuditEvent[]>('/accounting/audit?offset=0&limit=500'),
-  trialBalance:(from?:string,to?:string)=>apiRequest<TrialBalanceRow[]>(`/accounting/reports/trial-balance?${new URLSearchParams(Object.fromEntries(Object.entries({date_from:from,date_to:to}).filter(([,v])=>v)))}`),
-  statements:(from?:string,to?:string)=>apiRequest<FinancialStatements>(`/accounting/reports/financial-statements?${new URLSearchParams(Object.fromEntries(Object.entries({date_from:from,date_to:to}).filter(([,v])=>v)))}`),
+  trialBalance:(from?:string,to?:string)=>{const params=new URLSearchParams();if(from)params.set('date_from',from);if(to)params.set('date_to',to);return apiRequest<TrialBalanceRow[]>(`/accounting/reports/trial-balance?${params.toString()}`)},
+  statements:(from?:string,to?:string)=>{const params=new URLSearchParams();if(from)params.set('date_from',from);if(to)params.set('date_to',to);return apiRequest<FinancialStatements>(`/accounting/reports/financial-statements?${params.toString()}`)},
 };

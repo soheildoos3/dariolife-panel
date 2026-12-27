@@ -2,7 +2,7 @@ import { apiRequest } from '../lib/api';
 
 export type WorkforceEntry = Record<string, unknown>;
 
-export interface WorkScheduleEntry {
+export interface WorkScheduleEntry extends Record<string, unknown> {
   id:number; user_id:number; effective_from:string; work_start:string; work_end:string;
   work_days:string; grace_minutes:number; break_minutes:number; created_by:number|null; created_at:string;
 }

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import {
-  AlertTriangle, ArrowLeft, Boxes, CalendarDays, CalendarClock, Factory, Landmark, PackageSearch,
+  AlertTriangle, ArrowLeft, Boxes, CalendarDays, CalendarClock, Landmark, PackageSearch,
   ReceiptText, Scissors, ShieldCheck, ShoppingCart, Truck, Users, Warehouse,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -9,7 +9,6 @@ import { inventoryApi } from '../api/inventory';
 import { usersApi } from '../api/users';
 import { warehouseApi } from '../api/warehouse';
 import { adminApi } from '../api/admin';
-import { manufacturingApi } from '../api/manufacturing';
 import { accountingApi } from '../api/accounting';
 import { useAuth } from '../auth/AuthProvider';
 import { Card, CardHeader, PageHeader } from '../components/ui/Page';
@@ -28,10 +27,7 @@ export function DashboardPage() {
         try { return await task; }
         catch { issues.push(label); return fallback; }
       };
-      const [
-        products, warehouses, users, stock, itemSummary, sales, tailorStats,
-        productionOrders, materials, materialStock, trial, warrantySummary,
-      ] = await Promise.all([
+      const [products, warehouses, users, stock, itemSummary, sales, tailorStats, trial, warrantySummary] = await Promise.all([
         can('catalog.view') ? safe('کاتالوگ', catalogApi.products(), []) : Promise.resolve([]),
         can('warehouse.view') ? safe('انبارها', warehouseApi.list(), []) : Promise.resolve([]),
         can('users.view') ? safe('کاربران', usersApi.list(), []) : Promise.resolve([]),
@@ -39,13 +35,10 @@ export function DashboardPage() {
         can('inventory.view') ? safe('خلاصه موجودی', inventoryApi.summary(), { pending_qc: 0, finished_stock_cost: 0 }) : Promise.resolve({ pending_qc: 0, finished_stock_cost: 0 }),
         can('sales.view') && can('inventory.view') ? safe('فروش', inventoryApi.salesSummary(), null) : Promise.resolve(null),
         can('tailors.view') ? safe('خیاط‌ها', adminApi.stats(), []) : Promise.resolve([]),
-        can('manufacturing.view') ? safe('تولید', manufacturingApi.orders(), []) : Promise.resolve([]),
-        can('manufacturing.view') ? safe('مواد اولیه', manufacturingApi.materials(), []) : Promise.resolve([]),
-        can('manufacturing.view') ? safe('موجودی مواد', manufacturingApi.materialStock(), []) : Promise.resolve([]),
         can('accounting.view') ? safe('تراز آزمایشی', accountingApi.trialBalance(), []) : Promise.resolve([]),
         can('warranty.view') ? safe('گارانتی', adminApi.warrantiesSummary(), { total: 0, counts: {}, expiring_soon: 0 }) : Promise.resolve({ total: 0, counts: {}, expiring_soon: 0 }),
       ]);
-      return { products, warehouses, users, stock, itemSummary, sales, tailorStats, productionOrders, materials, materialStock, trial, warrantySummary, issues };
+      return { products, warehouses, users, stock, itemSummary, sales, tailorStats, trial, warrantySummary, issues };
     },
     staleTime: 30_000,
   });
@@ -56,24 +49,13 @@ export function DashboardPage() {
   const d = overview.data;
   const available = d.stock.reduce((sum, row) => sum + Number(row.quantity || 0), 0);
   const pendingQc = Number(d.itemSummary.pending_qc || 0);
-  const materialValue = d.materialStock.reduce((sum, row) =>
-    sum + Number(row.quantity || 0) * Number(d.materials.find((item) => item.id === row.material_id)?.weighted_average_cost || 0), 0);
   const finishedValue = Number(d.itemSummary.finished_stock_cost || 0);
-  const activeProduction = d.productionOrders.filter((order) => !['completed', 'cancelled'].includes(order.status)).length;
-  const qcPassed = d.productionOrders.reduce((sum, order) => sum + Number(order.qc_passed || 0), 0);
-  const qcFailed = d.productionOrders.reduce((sum, order) => sum + Number(order.qc_failed || 0), 0);
-  const qcRejectRate = qcPassed + qcFailed ? (qcFailed * 100) / (qcPassed + qcFailed) : 0;
   const balanceByCode = (code: string, prefix = false) => d.trial
     .filter((row) => prefix ? row.code.startsWith(code) : row.code === code)
     .reduce((sum, row) => sum + Number(row.balance || 0), 0);
   const grossProfit = -balanceByCode('4100') - balanceByCode('5100');
   const receivable = balanceByCode('1200');
   const payable = -balanceByCode('2100') - balanceByCode('2120', true);
-  const lowMaterials = d.materials.filter((material) =>
-    d.materialStock.filter((row) => row.material_id === material.id)
-      .reduce((sum, row) => sum + Number(row.quantity || 0), 0) <= Number(material.reorder_point || 0)).length;
-  const overdueProduction = d.productionOrders.filter((order) =>
-    !['completed', 'cancelled'].includes(order.status) && order.due_at && new Date(order.due_at).getTime() < Date.now()).length;
   const today = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
   }).format(new Date());
@@ -81,7 +63,6 @@ export function DashboardPage() {
   const metrics: Metric[] = [
     can('inventory.view') && { label: 'موجودی قابل دسترس', value: numberFa(available), hint: 'تعداد واحدهای قابل دسترس', to: '/inventory', icon: Boxes },
     can('sales.view') && d.sales && { label: 'فروش خالص', value: moneyFa(d.sales.net_amount), hint: `${numberFa(d.sales.quantity)} واحد فروخته‌شده`, to: '/sales', icon: ShoppingCart },
-    can('manufacturing.view') && { label: 'دستورهای تولید فعال', value: numberFa(activeProduction), hint: 'در جریان یا منتظر تکمیل', to: '/manufacturing', icon: Factory },
     can('quality.view') && can('inventory.view') && { label: 'در انتظار کنترل کیفیت', value: numberFa(pendingQc), hint: pendingQc ? 'نیازمند بررسی' : 'موردی در صف نیست', to: '/quality', icon: ShieldCheck },
     can('catalog.view') && { label: 'محصولات کاتالوگ', value: numberFa(d.products.length), hint: 'محصولات ثبت‌شده', to: '/catalog', icon: PackageSearch },
   ].filter(Boolean).slice(0, 5) as Metric[];
@@ -89,24 +70,21 @@ export function DashboardPage() {
   const quickActions = [
     can('sales.view') && { label: 'ثبت و پیگیری فروش', to: '/sales', icon: ShoppingCart },
     can('inventory.view') && can('inventory.outbound') && { label: 'خروج انبار', to: '/outbound', icon: Truck },
-    can('manufacturing.view') && { label: 'مدیریت تولید', to: '/manufacturing', icon: Factory },
     can('quality.view') && { label: 'کنترل کیفیت', to: '/quality', icon: ShieldCheck },
     can('catalog.view') && { label: 'مدیریت کاتالوگ', to: '/catalog', icon: PackageSearch },
-    can('treasury.view') && { label: 'خزانه و خرید', to: '/treasury', icon: Landmark },
+    can('treasury.view') && { label: 'خزانه و هزینه‌ها', to: '/treasury', icon: Landmark },
     can('attendance.view') && { label: 'حضور و غیاب', to: '/attendance', icon: CalendarClock },
   ].filter(Boolean) as { label: string; to: string; icon: typeof Boxes }[];
 
   const alerts = [
-    lowMaterials > 0 && can('manufacturing.view') && { label: `${numberFa(lowMaterials)} ماده اولیه در نقطه سفارش یا پایین‌تر است`, to: '/manufacturing', tone: 'warning' },
-    overdueProduction > 0 && can('manufacturing.view') && { label: `${numberFa(overdueProduction)} دستور تولید از موعد گذشته است`, to: '/manufacturing', tone: 'danger' },
     Number(d.warrantySummary.expiring_soon || 0) > 0 && can('warranty.view') && { label: `${numberFa(d.warrantySummary.expiring_soon)} گارانتی نزدیک انقضا است`, to: '/warranty', tone: 'info' },
   ].filter(Boolean) as { label: string; to: string; tone: string }[];
 
   const secondary: Metric[] = [
     can('warehouse.view') && { label: 'انبارها', value: numberFa(d.warehouses.length), hint: 'مکان‌های ثبت‌شده', to: '/warehouses', icon: Warehouse },
     can('users.view') && { label: 'کاربران', value: numberFa(d.users.length), hint: 'حساب‌های کاربری', to: '/users', icon: Users },
-    can('tailors.view') && { label: 'همکاران تولید', value: numberFa(d.tailorStats.length), hint: 'خیاط‌ها و همکاران', to: '/tailors', icon: Scissors },
-    can('manufacturing.view') && { label: 'ارزش موجودی تولید', value: moneyFa(materialValue + finishedValue), hint: 'مواد اولیه و محصول نهایی', to: '/manufacturing', icon: Factory },
+    can('tailors.view') && { label: 'خیاط‌ها و همکاران', value: numberFa(d.tailorStats.length), hint: 'کارها و گزارش تحویل', to: '/tailors', icon: Scissors },
+    can('inventory.view') && { label: 'ارزش موجودی کالا', value: moneyFa(finishedValue), hint: 'بر اساس بهای تمام‌شده واحدهای موجود', to: '/inventory', icon: Boxes },
     can('accounting.view') && { label: 'سود ناخالص', value: moneyFa(grossProfit), hint: 'بر اساس مانده حساب‌ها', to: '/accounting', icon: ReceiptText },
     can('accounting.view') && { label: 'دریافتنی / پرداختنی', value: `${moneyFa(receivable)} / ${moneyFa(payable)}`, hint: 'مانده حساب‌های منتخب', to: '/accounting', icon: ReceiptText },
   ].filter(Boolean) as Metric[];
@@ -124,7 +102,7 @@ export function DashboardPage() {
           <div>
             <p className="text-xs font-semibold text-[var(--dario-brand-hover)]">نمای عملیاتی امروز</p>
             <h2 className="mt-2 text-lg font-semibold tracking-tight sm:text-xl">وضعیت کسب‌وکار، بدون شلوغی اطلاعات</h2>
-            <p className="mt-2 max-w-2xl text-xs leading-7 text-slate-300">شاخص‌های کلیدی را بررسی کنید و از همین‌جا به عملیات روزانه، تولید، فروش و کنترل کیفیت بروید.</p>
+            <p className="mt-2 max-w-2xl text-xs leading-7 text-slate-300">شاخص‌های کلیدی را بررسی کنید و از همین‌جا به عملیات روزانه، فروش، انبار و کنترل کیفیت بروید.</p>
           </div>
           <div className="flex shrink-0 items-center gap-3 rounded-xl border border-white/10 bg-white/[0.06] px-4 py-3">
             <CalendarDays className="h-5 w-5 text-[var(--dario-brand-hover)]" />

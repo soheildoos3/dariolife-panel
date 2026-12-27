@@ -1,11 +1,10 @@
 import { apiRequest, jsonBody } from '../lib/api';
 import type {PageResult, VariantLookup} from './paging';
-import type { AttributeDefinition, AttributeValue, Category, Media, Product, ProductAttributeSelection, ProductDetail, ProductStatus, ProductVariant } from './types';
+import type { AttributeDefinition, AttributeValue, Category, Media, Product, ProductAttributeSelection, ProductDetail, ProductStatus, ProductVariant, ProductionCostComponentInput } from './types';
 
 export type CategoryPayload={parent_id?:number|null;name:string;sort_order?:number;is_active?:boolean};
-export type ProductionCostItem={name:string;amount:number};
-export type ProductPayload={product_type?:'simple'|'variable';base_sale_price?:number;production_cost_mode?:'components'|'manual';production_cost_items?:ProductionCostItem[];production_cost_manual?:number;sku?:string|null;name:string;description?:string|null;category_id?:number|null;is_sellable?:boolean;is_manufacturable?:boolean;warranty_months?:number;default_warranty_type?:'store'|'company'|'none';default_warranty_provider?:string|null;status?:ProductStatus};
-export type ProductVariantPayload={product_id:number;sku?:string|null;attribute_value_ids?:number[];sale_price?:number;is_active?:boolean};
+export type ProductPayload={product_type?:'simple'|'variable';base_sale_price?:number;production_cost?:number;production_cost_items?:ProductionCostComponentInput[]|null;sku?:string|null;name:string;description?:string|null;category_id?:number|null;is_sellable?:boolean;warranty_months?:number;default_warranty_type?:'store'|'company'|'none';default_warranty_provider?:string|null;status?:ProductStatus};
+export type ProductVariantPayload={product_id:number;sku?:string|null;attribute_value_ids?:number[];sale_price?:number;production_cost?:number|null;production_cost_items?:ProductionCostComponentInput[]|null;is_active?:boolean};
 export type MediaUploadPayload={product_id:number;variant_id?:number|null;file:File;is_primary?:boolean;sort_order?:number};
 export type AttributePayload={code:string;name:string;is_variant_axis?:boolean;sort_order?:number};
 export type AttributeValuePayload={attribute_id:number;value:string;sort_order?:number};

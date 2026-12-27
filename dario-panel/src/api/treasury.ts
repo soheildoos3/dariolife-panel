@@ -7,7 +7,6 @@ export type TreasuryResource =
   | 'suppliers'
   | 'expense-categories'
   | 'expenses'
-  | 'purchases'
   | 'collections'
   | 'receivables'
   | 'cash-balances'
@@ -22,10 +21,8 @@ export type TreasuryCustomer = { id: number; name: string; code: string; phone?:
 export type TreasuryLedgerAccount = { id: number; code: string; name: string; account_type: 'asset' | 'expense'; parent_id: number | null; allow_posting: boolean; is_active: boolean };
 
 export type TreasuryObligations = {
-  supplier_orders: TreasuryEntry[];
   business_expenses: TreasuryEntry[];
   employees: TreasuryEntry[];
-  tailors: TreasuryEntry[];
   platform_expense_batches?: TreasuryEntry[];
 };
 
@@ -34,7 +31,6 @@ export const treasuryApi = {
   ledgerAccounts: () => apiRequest<TreasuryLedgerAccount[]>('/treasury/ledger-accounts'),
   customers: () => apiRequest<TreasuryCustomer[]>('/treasury/customers'),
   obligations: () => apiRequest<TreasuryObligations>('/treasury/obligations'),
-  purchaseLines: (purchaseId: number) => apiRequest<TreasuryEntry[]>(`/treasury/purchases/${purchaseId}/lines`),
   installments: (invoiceId: number) => apiRequest<TreasuryEntry[]>(`/treasury/invoices/${invoiceId}/installments`),
   createPlatformExpenseBatch: (payload: Record<string, unknown>) => apiRequest<TreasuryEntry>('/treasury/platform-expense-batches', { method: 'POST', body: jsonBody(payload) }),
   payPlatformExpenseBatch: (batchId: number, payload: Record<string, unknown>) => apiRequest<TreasuryEntry>(`/treasury/platform-expense-batches/${batchId}/payments`, { method: 'POST', body: jsonBody(payload) }),

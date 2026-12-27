@@ -1,17 +1,14 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Banknote, ReceiptText, ShoppingCart, Wallet, ClipboardList, PackageCheck, Clock3, CircleDollarSign } from 'lucide-react';
+import { Banknote, ReceiptText, Wallet } from 'lucide-react';
 import '../styles/treasury.css';
 import { useAuth } from '../auth/AuthProvider';
 import { treasuryApi, type TreasuryEntry } from '../api/treasury';
 import { adminApi } from '../api/admin';
-import { manufacturingApi } from '../api/manufacturing';
-import { warehouseApi } from '../api/warehouse';
 import { salesApi } from '../api/sales';
-import type { Location, SalesInvoice, SalesReturn } from '../api/types';
+import type { SalesInvoice, SalesReturn } from '../api/types';
 import { useProducts, useVariants } from '../hooks/useReferenceData';
 import { PageHeader, Card } from '../components/ui/Page';
-import { SearchableSelect } from '../components/ui/SearchableSelect';
 import { numberFa, moneyWholeFa as moneyDisplay } from '../lib/format';
 import { SectionTabs, FieldForm, Records, dateField, moneyField, isoToJalali, type Entry } from './erp/WorkflowUI';
 import {
@@ -23,7 +20,6 @@ import {
   toOptions,
   searchField,
   referenceField,
-  PurchaseOrderForm,
   InstallmentPlanForm,
   SettlementBatchForm,
   PlatformPayoutScheduleForm,
@@ -41,10 +37,14 @@ import {
 import { SalesInvoiceRegister } from './TreasuryInvoiceRegister';
 
 
+type TreasuryDisplayRow = TreasuryEntry & {
+  id?: number; invoice_id?: number; open?: string | number | null;
+  remaining_amount?: string | number | null; amount?: string | number | null; paid_amount?: string | number | null;
+};
+
 export function TreasuryPage() {
   const { can } = useAuth();
   const [tab, setTab] = useState('overview');
-  const [purchase, setPurchase] = useState('');
   const [invoice, setInvoice] = useState('');
   const view = can('treasury.view');
   const channels = useQuery({ queryKey: ['channels'], queryFn: adminApi.channels, enabled: view && can('sales.view') });
@@ -63,7 +63,6 @@ export function TreasuryPage() {
   const expenses = useTreasuryList('expenses', 'expenses', view);
   const platformExpenseBatches = useTreasuryList('platform-expense-batches', 'platform-expense-batches', view);
   const walletReconciliations = useTreasuryList('wallet-reconciliations', 'wallet-reconciliations', view);
-  const purchases = useTreasuryList('purchases', 'purchases', view);
   const collections = useTreasuryList('collections', 'collections', view);
   const receivables = useTreasuryList('receivables', 'receivables', view);
   const cashBalances = useTreasuryList('cash-balances', 'cash-balances', view);
@@ -77,26 +76,10 @@ export function TreasuryPage() {
     queryFn: treasuryApi.obligations,
     enabled: view,
   });
-  const materials = useQuery({ queryKey: ['manufacturing', 'materials'], queryFn: manufacturingApi.materials, enabled: view && can('manufacturing.view') });
-  const warehouses = useQuery({ queryKey: ['warehouses'], queryFn: warehouseApi.list, enabled: view && can('warehouse.view') });
-  const locations = useQuery({
-    queryKey: [root, 'warehouse-locations'],
-    queryFn: async () => {
-      const rows = await Promise.all((warehouses.data || []).map((warehouse) => warehouseApi.locations(warehouse.id)));
-      return rows.flat();
-    },
-    enabled: view && can('warehouse.view') && !!warehouses.data,
-  });
   const invoices = useQuery({ queryKey: ['sales', 'invoices'], queryFn: salesApi.invoices, enabled: view && can('sales.view') });
   const returns = useQuery({ queryKey: ['sales', 'returns'], queryFn: salesApi.returns, enabled: view && can('sales.view') });
 
-  const purchaseId = Number(purchase) || 0;
   const invoiceId = Number(invoice) || 0;
-  const poLines = useQuery({
-    queryKey: [root, 'purchase-lines', purchaseId],
-    queryFn: () => treasuryApi.purchaseLines(purchaseId),
-    enabled: !!purchaseId && view,
-  });
   const installments = useQuery({
     queryKey: [root, 'installments', invoiceId],
     queryFn: () => treasuryApi.installments(invoiceId),
@@ -148,46 +131,11 @@ export function TreasuryPage() {
     (row) => `${valueText(row.phone, '')} ${valueText(row.code, '')}`,
   ), [suppliers.data]);
 
-  const materialOptions = useMemo(() => toOptions(
-    materials.data,
-    (row) => `${row.name} · ${row.code}`,
-    (row) => `${row.category || ''} ${row.unit}`,
-  ), [materials.data]);
-
-  const locationOptions = useMemo(() => toOptions(
-    locations.data,
-    (row: Location) => {
-      const warehouseName = warehouses.data?.find((warehouse) => warehouse.id === row.warehouse_id)?.name || 'انبار';
-      return `${warehouseName} · ${row.path}`;
-    },
-    (row: Location) => `${row.code} ${row.name || ''}`,
-  ), [locations.data, warehouses.data]);
-
   const categoryOptions = useMemo(() => toOptions(
     categories.data as (Entry & { id: number })[] | undefined,
     (row) => `${valueText(row.name, 'دسته هزینه')}`,
     (row) => `${valueText(row.code, '')} ${valueText(row.expense_account_code, '')}`,
   ), [categories.data]);
-
-  const purchaseOptions = useMemo(() => toOptions(
-    purchases.data as (Entry & { id: number })[] | undefined,
-    (row) => {
-      const supplier = suppliers.data?.find((item) => Number(item.id) === Number(row.supplier_id));
-      return `سفارش داخلی #${row.id} · ${valueText(supplier?.name, 'تأمین‌کننده')} · فاکتور فروشنده ${valueText(row.supplier_ref, '—')} · ${moneyDisplay(row.total_amount)}`;
-    },
-    (row) => `${valueText(row.supplier_ref, '')} ${valueText(row.status, '')}`,
-  ), [purchases.data, suppliers.data]);
-
-  const purchaseLineOptions = useMemo(() => toOptions(
-    poLines.data as (Entry & { id: number })[] | undefined,
-    (row) => {
-      const material = materials.data?.find((item) => item.id === Number(row.material_id));
-      const remaining = Math.max(0, Number(row.quantity || 0) - Number(row.received_quantity || 0));
-      const location = locationOptions.find((option) => option.value === String(row.location_id))?.label || 'محل نامشخص';
-      return `${valueText(material?.name, `ماده ${row.material_id}`)} · ${location} · مانده ${numberFa(remaining)} · ردیف ${row.id}`;
-    },
-    (row) => `${valueText(row.quantity, '')} ${valueText(row.received_quantity, '')}`,
-  ), [poLines.data, materials.data]);
 
   const invoiceOptions = useMemo(() => toOptions(
     invoices.data,
@@ -218,29 +166,6 @@ export function TreasuryPage() {
     target_account: banks.data?.find((bank) => Number(bank.id) === Number(row.target_cash_id))?.name || row.target_cash_id,
   })), [transfers.data, banks.data]);
 
-  const purchaseRows = useMemo(() => (purchases.data || []).map((row) => ({
-    ...row,
-    supplier_name: suppliers.data?.find((supplier) => Number(supplier.id) === Number(row.supplier_id))?.name || row.supplier_id,
-    supplier_invoice_reference: row.supplier_ref || '—',
-    due_amount: Math.max(0, Number(row.total_amount || 0) - Number(row.paid_amount || 0)),
-    status_label: ({ draft: 'پیش‌نویس', ordered: 'تأیید و سفارش‌شده', partial: 'دریافت بخشی از کالا', received: 'دریافت کامل' } as Record<string, string>)[String(row.status)] || row.status,
-  })), [purchases.data, suppliers.data]);
-
-  const purchaseLineRows = useMemo(() => (poLines.data || []).map((row) => ({
-    ...row,
-    material_name: materials.data?.find((material) => material.id === Number(row.material_id))?.name || row.material_id,
-    location_name: locationOptions.find((option) => option.value === String(row.location_id))?.label || row.location_id,
-  })), [poLines.data, materials.data, locationOptions]);
-
-  const selectedPurchase = purchaseRows.find((row) => Number(row.id) === purchaseId);
-  const selectedPurchaseLines = poLines.data || [];
-  const selectedPurchaseProgress = selectedPurchaseLines.length
-    ? selectedPurchaseLines.reduce((sum, row) => sum + (Number(row.quantity || 0) > 0 ? Math.max(0, Math.min(1, Number(row.received_quantity || 0) / Number(row.quantity || 0))) : 0), 0) / selectedPurchaseLines.length * 100
-    : 0;
-  const purchaseDraftCount = (purchases.data || []).filter((row) => row.status === 'draft').length;
-  const purchaseOpenCount = (purchases.data || []).filter((row) => ['ordered', 'partial'].includes(String(row.status))).length;
-  const purchasePartialCount = (purchases.data || []).filter((row) => row.status === 'partial').length;
-
   const expenseRows = useMemo(() => (expenses.data || []).map((row) => ({
     ...row,
     category_name: categories.data?.find((category) => Number(category.id) === Number(row.category_id))?.name || row.category_id,
@@ -255,7 +180,7 @@ export function TreasuryPage() {
     lines_summary: Array.isArray(row.lines) ? (row.lines as Record<string, unknown>[]).map((line) => `${valueText(line.category_name)}: ${moneyDisplay(line.amount)}`).join(' · ') : '—',
     payment_date_label: row.payment_date_label === 'تاریخ تجمیعی پایان ماه' || row.payment_date_label === 'بدون برداشت ثبت‌شده' ? row.payment_date_label : isoToJalali(String(row.payment_date_label || '')),
     status_label: ({ paid: 'تسویه کامل', partial: 'پرداخت بخشی', unpaid: 'پرداخت‌نشده' } as Record<string, string>)[String(row.status)] || String(row.status || '—'),
-  })), [platformExpenseBatches.data]);
+  })) as TreasuryDisplayRow[], [platformExpenseBatches.data]);
 
   const walletReconciliationRows = useMemo(() => (walletReconciliations.data || []).map((row) => ({
     ...row,
@@ -274,7 +199,7 @@ export function TreasuryPage() {
       channel_name: channelName,
       customer_name: invoice?.customer_name || row.customer || 'مشتری حضوری',
     };
-  }), [receivables.data, invoices.data, channels.data]);
+  }) as TreasuryDisplayRow[], [receivables.data, invoices.data, channels.data]);
 
   const collectionRows = useMemo(() => (collections.data || []).map((row) => {
     const invoice = invoices.data?.find((item) => item.id === Number(row.invoice_id));
@@ -300,7 +225,7 @@ export function TreasuryPage() {
       channel_label: channelLabel,
       status_label: ({ pending: 'در انتظار تسویه', partially_settled: 'تسویه ناقص', partial: 'تسویه ناقص', settled: 'تسویه کامل' } as Record<string, string>)[String(row.status)] || row.status,
     };
-  }), [collections.data, invoices.data, channels.data]);
+  }) as TreasuryDisplayRow[], [collections.data, invoices.data, channels.data]);
 
   const feeRuleRows = useMemo(() => (feeRules.data || []).map((row) => ({
     ...row,
@@ -310,10 +235,6 @@ export function TreasuryPage() {
     fee_label: row.fee_type === 'percent' ? `${row.fee_value}%` : `${row.fee_value} / واحد`,
   })), [feeRules.data, channels.data, products.data]);
 
-  const supplierObligationRows = useMemo(() => (obligations.data?.supplier_orders || []).map((row) => ({
-    ...row,
-    supplier_name: suppliers.data?.find((item) => Number(item.id) === Number(row.supplier_id))?.name || row.supplier_id,
-  })), [obligations.data, suppliers.data]);
   const settlementBatchRows = useMemo(() => (settlementBatches.data || []).map((row) => ({
     ...row,
     channel_label: ({ direct: 'فروش مستقیم', gateway: 'درگاه بانکی', digikala: 'دیجی‌کالا', snappay: 'اسنپ‌پی', torobpay: 'ترب‌پی', other: 'سایر' } as Record<string, string>)[String(row.channel)] || row.channel,
@@ -332,36 +253,32 @@ export function TreasuryPage() {
   const tabs = [
     { id: 'overview', label: 'داشبورد خزانه' },
     { id: 'masters', label: 'اطلاعات پایه' },
-    { id: 'purchases', label: 'خرید و تأمین‌کننده' },
     { id: 'expenses', label: 'هزینه‌ها' },
     { id: 'sales', label: 'دریافت و تسویه فروش' },
   ];
 
   const cashTotal = (cashBalances.data || []).reduce((sum, row) => sum + Number(row.balance || 0), 0);
   const receivableTotal = (receivables.data || []).reduce((sum, row) => sum + Number(row.open || 0), 0);
-  const supplierDueTotal = (obligations.data?.supplier_orders || []).reduce((sum, row) => sum + Number(row.due || 0), 0);
   const expenseDueTotal = (obligations.data?.business_expenses || []).reduce((sum, row) => sum + Number(row.due || 0), 0);
   const platformExpenseDueTotal = (obligations.data?.platform_expense_batches || []).reduce((sum, row) => sum + Number(row.due || 0), 0);
   const summary = [
     { label: 'مانده دفتری بانک و صندوق', value: cashTotal, icon: Wallet },
     { label: 'مطالبات وصول‌نشده از فروش', value: receivableTotal, icon: Banknote },
-    { label: 'بدهی پرداخت‌نشده خرید', value: supplierDueTotal, icon: ShoppingCart },
     { label: 'هزینه‌های پرداخت‌نشده', value: expenseDueTotal + platformExpenseDueTotal, icon: ReceiptText },
   ];
   const pendingReceivableCount = receivableRows.filter((row) => Number(row.open || 0) > 0).length;
   const pendingSettlementCount = collectionRows.filter((row) => Number(row.pending_settlement_amount || 0) > 0).length;
-  const pendingSupplierCount = supplierObligationRows.filter((row) => Number(row.due || 0) > 0).length;
   const pendingExpenseCount = expenseRows.filter((row) => Number(row.remaining_amount || 0) > 0).length + platformExpenseBatchRows.filter((row) => Number(row.remaining_amount || 0) > 0).length;
 
   return (
     <div className="dario-treasury space-y-5 sm:space-y-6">
       <PageHeader
         eyebrow="مدیریت جریان نقدی و تعهدات"
-        title="مدیریت مالی، خرید و خزانه"
-        description="مانده نقدی، مطالبات، خریدها و هزینه‌ها را از یک فضای کاری منظم پیگیری و مدیریت کن."
+        title="مدیریت مالی و خزانه"
+        description="مانده نقدی، مطالبات، دریافت‌ها و هزینه‌ها را از یک فضای کاری منظم پیگیری و مدیریت کن."
       />
 
-      <div className="dario-treasury-kpis grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="dario-treasury-kpis grid grid-cols-2 gap-3 xl:grid-cols-3">
         {summary.map(({ label, value, icon: Icon }) => (
           <Card key={label} className="dario-treasury-kpi flex items-center gap-3 p-4">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-slate-100 text-slate-600"><Icon className="h-[18px] w-[18px]" /></span>
@@ -374,7 +291,7 @@ export function TreasuryPage() {
 
       {tab === 'overview' && (
         <div className="dario-treasury-note dario-treasury-note-info rounded-2xl border p-4 text-sm leading-7">
-          <strong>راهنمای سریع:</strong> «مانده بانک و صندوق» موجودی دفتری ثبت‌شده است؛ «مطالبات فروش» پولی است که هنوز از مشتری یا پلتفرم نگرفته‌ای؛ «بدهی خرید» و «هزینه پرداخت‌نشده» مبالغی هستند که هنوز پرداخت نکرده‌ای. این اعداد جایگزین تطبیق با صورت‌حساب واقعی بانک نیستند.
+          <strong>راهنمای سریع:</strong> «مانده بانک و صندوق» موجودی دفتری ثبت‌شده است؛ «مطالبات فروش» پولی است که هنوز از مشتری یا پلتفرم نگرفته‌ای؛ «هزینه پرداخت‌نشده» مبالغی است که هنوز پرداخت نکرده‌ای. این اعداد جایگزین تطبیق با صورت‌حساب واقعی بانک نیستند.
         </div>
       )}
       {tab === 'overview' && (
@@ -383,7 +300,7 @@ export function TreasuryPage() {
             <h3 className="text-sm font-black text-slate-900">کارهایی که نیاز به پیگیری دارند</h3>
             <p className="mt-1 text-xs text-slate-500">روی هر مورد بزن تا مستقیم وارد همان بخش شوی.</p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             <button type="button" onClick={() => setTab('sales')} className="dario-treasury-queue-card">
               <span className="text-xs font-bold text-slate-500">دریافت از مشتری</span>
               <strong className="mt-2 block text-2xl tabular-nums text-amber-800">{numberFa(pendingReceivableCount)}</strong>
@@ -394,11 +311,6 @@ export function TreasuryPage() {
               <strong className="mt-2 block text-2xl tabular-nums text-sky-800">{numberFa(pendingSettlementCount)}</strong>
               <span className="mt-1 block text-[11px] text-slate-500">وصول در انتظار واریز</span>
             </button>
-            <button type="button" onClick={() => setTab('purchases')} className="dario-treasury-queue-card">
-              <span className="text-xs font-bold text-slate-500">بدهی تأمین‌کننده</span>
-              <strong className="mt-2 block text-2xl tabular-nums text-violet-800">{numberFa(pendingSupplierCount)}</strong>
-              <span className="mt-1 block text-[11px] text-slate-500">سفارش دارای مانده پرداخت</span>
-            </button>
             <button type="button" onClick={() => setTab('expenses')} className="dario-treasury-queue-card">
               <span className="text-xs font-bold text-slate-500">هزینه پرداخت‌نشده</span>
               <strong className="mt-2 block text-2xl tabular-nums text-rose-800">{numberFa(pendingExpenseCount)}</strong>
@@ -406,11 +318,6 @@ export function TreasuryPage() {
             </button>
           </div>
         </section>
-      )}
-      {tab === 'purchases' && (
-        <div className="dario-treasury-note dario-treasury-note-warning rounded-2xl border p-4 text-sm leading-7">
-          <strong>گردش استاندارد خرید:</strong> ثبت سفارش خرید ← تأیید سفارش توسط کاربر دوم ← ثبت رسید کالا در انبار ← پرداخت کامل یا بخشی از بدهی تأمین‌کننده. ثبت سفارش به‌تنهایی موجودی انبار را زیاد نمی‌کند.
-        </div>
       )}
       {tab === 'expenses' && (
         <div className="space-y-4">
@@ -482,9 +389,6 @@ export function TreasuryPage() {
           <Records title="مانده حساب‌های خزانه (بانک، صندوق و کیف پول) در دفتر کل" items={cashBalances.data} columns={[
             { key: 'name', label: 'نام بانک / صندوق' }, { key: 'balance', label: 'مانده دفتری' },
           ]} />
-          <Records title="بدهی به تأمین‌کنندگان" items={supplierObligationRows} columns={[
-            { key: 'id', label: 'سفارش' }, { key: 'supplier_name', label: 'تأمین‌کننده' }, { key: 'due', label: 'باقیمانده' },
-          ]} />
           <Records title="هزینه‌های پرداخت‌نشده" items={obligations.data?.business_expenses} columns={[
             { key: 'id', label: 'هزینه' }, { key: 'due', label: 'مانده' },
           ]} />
@@ -494,9 +398,6 @@ export function TreasuryPage() {
           ]} />
           <Records title="حقوق پرداخت‌نشده" items={obligations.data?.employees} columns={[
             { key: 'line_id', label: 'فیش' }, { key: 'user_id', label: 'کارمند' }, { key: 'due', label: 'مانده' },
-          ]} />
-          <Records title="مانده دستمزد خیاطان / کارگاه" items={obligations.data?.tailors} columns={[
-            { key: 'labor_entry_id', label: 'کارکرد تولید' }, { key: 'user_id', label: 'خیاط' }, { key: 'due', label: 'باقیمانده پرداختنی' },
           ]} />
           <Records title="حساب‌های بانک، صندوق و کیف پول پلتفرم" items={banks.data} columns={[
             { key: 'name', label: 'نام حساب' }, { key: 'kind', label: 'نوع' }, { key: 'account_code', label: 'کد حساب معین' },
@@ -543,83 +444,6 @@ export function TreasuryPage() {
           <Records title="دسته‌های هزینه" items={categories.data} columns={[
             { key: 'name', label: 'دسته' }, { key: 'expense_account_code', label: 'حساب هزینه' },
           ]} />
-        </div>
-      )}
-
-      {tab === 'purchases' && (
-        <div className="dario-treasury-purchases space-y-5">
-          <section className="dario-treasury-purchase-summary" aria-label="خلاصه وضعیت خریدها">
-            <div className="dario-treasury-section-heading">
-              <div><span className="dario-treasury-overline">تأمین و تدارکات</span><h2>نمای کلی خریدها</h2><p>وضعیت سفارش‌ها، دریافت کالا و تعهد پرداخت تأمین‌کنندگان</p></div>
-              <span className="dario-treasury-total-count">{numberFa(purchases.data?.length || 0)} سفارش ثبت‌شده</span>
-            </div>
-            <div className="dario-treasury-purchase-kpis">
-              <article><span className="dario-treasury-kpi-icon"><ClipboardList size={19}/></span><div><strong>{numberFa(purchaseDraftCount)}</strong><span>در انتظار تأیید</span></div></article>
-              <article><span className="dario-treasury-kpi-icon"><Clock3 size={19}/></span><div><strong>{numberFa(purchaseOpenCount)}</strong><span>در انتظار دریافت کالا</span></div></article>
-              <article><span className="dario-treasury-kpi-icon"><PackageCheck size={19}/></span><div><strong>{numberFa(purchasePartialCount)}</strong><span>دریافت بخشی</span></div></article>
-              <article><span className="dario-treasury-kpi-icon"><CircleDollarSign size={19}/></span><div><strong className="dario-treasury-kpi-money">{moneyDisplay(supplierDueTotal)}</strong><span>مانده بدهی خرید</span></div></article>
-            </div>
-          </section>
-          <div className="dario-treasury-purchase-selector">
-            <div className="dario-treasury-section-heading compact">
-              <div><h2>پیگیری یک سفارش</h2><p>سفارش را انتخاب کن تا اقلام، دریافت‌ها و مانده آن را ببینی.</p></div>
-            </div>
-            <label className="dario-treasury-field-label">
-              سفارش خرید
-              <div className="mt-2">
-                <SearchableSelect value={purchase} onChange={setPurchase} options={purchaseOptions} placeholder="جستجو با نام تأمین‌کننده، شماره سفارش یا فاکتور" />
-              </div>
-            </label>
-            {selectedPurchase && <div className="dario-treasury-selected-purchase">
-              <div><span>تأمین‌کننده</span><strong>{valueText(selectedPurchase.supplier_name)}</strong></div>
-              <div><span>وضعیت سفارش</span><strong>{valueText(selectedPurchase.status_label)}</strong></div>
-              <div><span>مبلغ سفارش</span><strong>{moneyDisplay(selectedPurchase.total_amount)}</strong></div>
-              <div><span>مانده پرداخت</span><strong>{moneyDisplay(selectedPurchase.due_amount)}</strong></div>
-              <div className="dario-treasury-receipt-progress"><div><span>میانگین پیشرفت دریافت ردیف‌های سفارش</span><strong>{selectedPurchaseLines.length ? `${numberFa(Math.round(selectedPurchaseProgress))}٪` : '—'}</strong></div><div className="dario-treasury-progress-track"><span style={{ width: `${Math.min(100, selectedPurchaseProgress)}%` }}/></div></div>
-            </div>}
-          </div>
-          {can('treasury.manage') && <WorkflowDisclosure title="۱. ثبت سفارش خرید جدید" description="تأمین‌کننده، تاریخ و اقلام سفارش را ثبت کن. سفارش جدید تا زمان تأیید وارد موجودی انبار نمی‌شود." defaultOpen>
-            <PurchaseOrderForm supplierOptions={supplierOptions} materialOptions={materialOptions} locationOptions={locationOptions} />
-          </WorkflowDisclosure>}
-          {can('treasury.approve') && <WorkflowDisclosure title="۲. تأیید سفارش خرید" description="سفارش ثبت‌شده را با شماره داخلی و شماره فاکتور فروشنده پیدا و تأیید کن.">
-            <FieldForm root={root} title="تأیید سفارش خرید (توسط کاربر مجاز دیگر)" endpoint={(values) => `/treasury/purchases/${values.id}/approve`} postData={() => ({})} fields={[
-              referenceField('سفارش خرید', 'id', purchaseOptions),
-            ]} />
-          </WorkflowDisclosure>}
-          {can('treasury.receive') && <WorkflowDisclosure title="۳. ثبت رسید ورود کالا به انبار" description="فقط مقداری را ثبت کن که واقعاً تحویل گرفته‌ای؛ انبار با ثبت رسید به‌روزرسانی می‌شود.">
-            <FieldForm root={root} title="ثبت ورود کالای خریداری‌شده به انبار" endpoint={(values) => `/treasury/purchases/lines/${values.id}/receive`} postData={(values) => ({ quantity: values.quantity, external_reference: values.external_reference })} fields={[
-              referenceField('ردیف سفارش و محل تحویل', 'id', purchaseLineOptions, true, 'جستجو با نام ماده یا محل انبار'),
-              { name: 'quantity', label: 'مقدار دریافت‌شده', kind: 'number' },
-              {
-                name: 'external_reference', label: 'شماره رسید ورود کالا (اختیاری)', required: false,
-                placeholder: 'در صورت نداشتن شماره رسید خالی بگذار',
-                hint: 'سیستم در صورت خالی بودن شماره داخلی یکتا تولید می‌کند.',
-              },
-            ]} />
-          </WorkflowDisclosure>}
-          {can('treasury.pay') && <WorkflowDisclosure title="۴. پرداخت بدهی تأمین‌کننده" description="پرداخت کامل یا بخشی از مبلغ سفارش را فقط پس از انتقال واقعی وجه ثبت کن.">
-            <FieldForm root={root} title="پرداخت به تأمین‌کننده" endpoint={(values) => `/treasury/purchases/${values.id}/payments`} postData={(values) => ({
-              amount: values.amount, paid_on: values.paid_on, bank_account_id: values.bank_account_id, external_reference: values.external_reference,
-            })} fields={[
-              referenceField('سفارش خرید', 'id', purchaseOptions), moneyField('مبلغ پرداختی'),
-              dateField('تاریخ پرداخت', 'paid_on'), referenceField('حساب پرداخت‌کننده (بانک، صندوق یا کیف پول پلتفرم)', 'bank_account_id', bankOptions),
-              {
-                name: 'external_reference', label: 'شماره پیگیری پرداخت (اختیاری)', required: false,
-                placeholder: 'در پرداخت نقدی خالی بگذار',
-                hint: 'برای پرداخت بدون شناسه، رسید داخلی به‌صورت خودکار ساخته می‌شود.',
-              },
-            ]} />
-          </WorkflowDisclosure>}
-          <Records title="فهرست سفارش‌های خرید" items={purchaseRows} loading={purchases.isLoading} error={purchases.isError} columns={[
-            { key: 'id', label: 'شناسه سفارش داخلی' }, { key: 'supplier_invoice_reference', label: 'شماره فاکتور تأمین‌کننده' },
-            { key: 'supplier_name', label: 'تأمین‌کننده' }, { key: 'ordered_on', label: 'تاریخ سفارش' },
-            { key: 'status_label', label: 'وضعیت سفارش' }, { key: 'total_amount', label: 'مبلغ کل' },
-            { key: 'received_amount', label: 'ارزش دریافت‌شده' }, { key: 'paid_amount', label: 'پرداخت‌شده' }, { key: 'due_amount', label: 'مانده پرداخت' },
-          ]} />
-          {purchaseId ? <Records title="اقلام سفارش انتخاب‌شده" items={purchaseLineRows} loading={poLines.isLoading} error={poLines.isError} columns={[
-            { key: 'id', label: 'ردیف' }, { key: 'material_name', label: 'ماده اولیه' }, { key: 'location_name', label: 'انبار و محل دریافت' },
-            { key: 'quantity', label: 'مقدار سفارش' }, { key: 'received_quantity', label: 'مقدار دریافت‌شده' }, { key: 'unit_cost', label: 'قیمت واحد' },
-          ]} /> : <p className="dario-treasury-empty-state">برای مشاهده اقلام و مقدار دریافتی، ابتدا یک سفارش را انتخاب کن.</p>}
         </div>
       )}
 

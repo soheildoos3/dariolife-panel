@@ -2,7 +2,7 @@ import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query';
 import {useMemo,useState,type FormEvent} from 'react';
 import {Check,CheckCheck,QrCode,Search,Trash2,Warehouse} from 'lucide-react';
 import {inventoryApi,type OutboundDisposition} from '../api/inventory';
-import type {ProductItem} from '../api/types';
+import type {ProductItem, StockMovement} from '../api/types';
 import {adminApi} from '../api/admin';
 import {useAuth} from '../auth/AuthProvider';
 import {useAllLocations,useProducts,useVariants} from '../hooks/useReferenceData';
@@ -106,17 +106,17 @@ export function OutboundPage(){
     onError:e=>toast.error('اسکن/جستجو ناموفق',e instanceof Error?e.message:'')
   });
 
-  const m=useMutation({mutationFn:()=>{
+  const m=useMutation<StockMovement | StockMovement[]>({mutationFn:async ():Promise<StockMovement | StockMovement[]>=>{
     if(!f.variant_id||!f.location_id)throw new Error('تنوع و قفس خروج را انتخاب کنید');
     if(f.disposition==='sale')throw new Error('فروش باید از طریق فاکتور فروش ثبت و ارسال شود.');
     if(bulkMode){
       if(f.disposition==='other')throw new Error('برای خروج گروهی سریال‌دار نوع خروج نهایی را انتخاب کنید');
       if(batchIdentifiers.length!==f.quantity)throw new Error(`برای خروج ${numberFa(f.quantity)} عدد باید دقیقاً ${numberFa(f.quantity)} سریال/گارانتی ثبت شود؛ اکنون ${numberFa(batchIdentifiers.length)} مورد ثبت شده است`);
-      return inventoryApi.createOutboundBatch({variant_id:f.variant_id,location_id:f.location_id,identifiers:batchIdentifiers,disposition:f.disposition,channel_id:null,unit_sale_price:null,external_reference:f.external_reference||null,reason:f.reason||null,event_at:tehranDateTimeIso(eventDateTime.date,eventDateTime.time)});
+      return await inventoryApi.createOutboundBatch({variant_id:f.variant_id,location_id:f.location_id,identifiers:batchIdentifiers,disposition:f.disposition,channel_id:null,unit_sale_price:null,external_reference:f.external_reference||null,reason:f.reason||null,event_at:tehranDateTimeIso(eventDateTime.date,eventDateTime.time)});
     }
     if(availableItems.length>0&&!f.item_id)throw new Error('این موجودی سریال‌دار است؛ QR یا شماره گارانتی واحد واقعی را انتخاب کنید');
     if(!f.item_id&&!f.reservation_id&&f.quantity>availableQty)throw new Error(`موجودی قابل خروج این قفس فقط ${numberFa(availableQty)} عدد است`);
-    return inventoryApi.createOutbound({...f,unit_sale_price:null,external_reference:f.external_reference||null,reason:f.reason||null,event_at:tehranDateTimeIso(eventDateTime.date,eventDateTime.time)});
+    return await inventoryApi.createOutbound({...f,unit_sale_price:null,external_reference:f.external_reference||null,reason:f.reason||null,event_at:tehranDateTimeIso(eventDateTime.date,eventDateTime.time)});
   },onSuccess:async(result)=>{await Promise.all([qc.invalidateQueries({queryKey:['inventory']}),qc.invalidateQueries({queryKey:['inventory','reservations']}),qc.invalidateQueries({queryKey:['warranty']})]);const count=Array.isArray(result)?result.length:1;setEventDateTime(currentTehranDateTime());if(bulkMode){setF(v=>({...v,item_id:null,reservation_id:null,external_reference:'',reason:''}));clearBatch()}else{setF({...emptyForm});setScan('')}toast.success(count>1?`خروج گروهی ${numberFa(count)} واحد با موفقیت ثبت شد`:'خروج انبار ثبت شد')},onError:e=>toast.error('ثبت خروج ناموفق',e instanceof Error?e.message:'')});
 
   return <div className="space-y-6">

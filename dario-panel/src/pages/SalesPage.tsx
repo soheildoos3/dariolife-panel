@@ -226,19 +226,6 @@ export function SalesPage() {
     });
   }
 
-  function openEditDraft(invoice: SalesInvoice) {
-    setEditTarget(invoice);
-    setInvoiceDateFa(toJalaliDate(invoice.invoice_date));
-    setForm({
-      channel_id: invoice.channel_id, customer_id: invoice.customer_id || 0,
-      customer_name: invoice.customer_name || '', customer_phone: invoice.customer_phone || '',
-      external_reference: invoice.external_reference || '', invoice_date: invoice.invoice_date,
-      notes: invoice.notes || '', item_ids: invoice.lines.map((line) => line.item_id),
-      sale_prices: Object.fromEntries(invoice.lines.map((line) => [line.item_id, String(line.unit_sale_price)])),
-      scan: '',
-    });
-    setCreateOpen(true);
-  }
 
   const action = useMutation({
     mutationFn: async ({ kind, id }: { kind: 'confirm' | 'ship' | 'cancel'; id: number }) => kind === 'confirm' ? salesApi.confirm(id) : kind === 'ship' ? salesApi.ship(id) : salesApi.cancel(id),

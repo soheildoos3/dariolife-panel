@@ -11,97 +11,7 @@ import {
   addMonthsToIsoDate,
   JalaliTextInput,
   type AllocationDraft,
-  type PurchaseLineDraft,
 } from './TreasuryShared';
-
-export function PurchaseOrderForm({ supplierOptions, materialOptions, locationOptions }: {
-  supplierOptions: { value: string; label: string }[];
-  materialOptions: { value: string; label: string }[];
-  locationOptions: { value: string; label: string }[];
-}) {
-  const queryClient = useQueryClient();
-  const [supplierId, setSupplierId] = useState('');
-  const [supplierRef, setSupplierRef] = useState('');
-  const [orderedOn, setOrderedOn] = useState(isoToJalali(today));
-  const [lines, setLines] = useState<PurchaseLineDraft[]>([{ material_id: '', location_id: '', quantity: '', unit_cost: '', freight_cost: '0' }]);
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState('');
-  const [ok, setOk] = useState(false);
-  const estimatedTotal = lines.reduce((sum, line) => sum + Number(line.quantity || 0) * Number(line.unit_cost || 0) + Number(line.freight_cost || 0), 0);
-  const updateLine = (index: number, patch: Partial<PurchaseLineDraft>) => setLines((old) => old.map((line, i) => i === index ? { ...line, ...patch } : line));
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setMessage(''); setOk(false);
-    const orderedDate = jalaliToIso(orderedOn);
-    if (!supplierId || !orderedDate) return setMessage('تأمین‌کننده و تاریخ شمسی معتبر را وارد کن.');
-    if (lines.some((line) => !line.material_id || !line.location_id || Number(line.quantity) <= 0 || Number(line.unit_cost) < 0 || Number(line.freight_cost || 0) < 0)) {
-      return setMessage('برای هر ردیف، ماده اولیه، محل انبار، مقدار و قیمت معتبر وارد کن.');
-    }
-    setLoading(true);
-    try {
-      await workflowApi.submit('/treasury/purchases', {
-        supplier_id: Number(supplierId), supplier_ref: supplierRef.trim() || null, ordered_on: orderedDate,
-        lines: lines.map((line) => ({
-          material_id: Number(line.material_id), location_id: Number(line.location_id),
-          quantity: line.quantity, unit_cost: line.unit_cost, freight_cost: line.freight_cost || '0',
-        })),
-      });
-      setOk(true); setMessage('سفارش خرید ثبت شد؛ برای ورود کالا به موجودی، ابتدا باید سفارش تأیید و سپس رسید انبار ثبت شود.');
-      setSupplierRef(''); setLines([{ material_id: '', location_id: '', quantity: '', unit_cost: '', freight_cost: '0' }]);
-      await queryClient.invalidateQueries({ queryKey: ['treasury'] });
-    } catch (error) { setMessage(error instanceof Error ? error.message : 'ثبت سفارش خرید ناموفق بود.'); }
-    finally { setLoading(false); }
-  }
-
-  return <form onSubmit={(event) => void submit(event)} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-    <div><h3 className="text-sm font-black text-slate-900">ثبت سفارش خرید از تأمین‌کننده</h3>
-      <p className="mt-1 text-xs leading-6 text-slate-500">یک سفارش می‌تواند چند ماده اولیه داشته باشد. قیمت واحد و هزینه حمل هر ردیف را جدا وارد کن؛ ثبت سفارش هنوز کالا را وارد انبار نمی‌کند.</p></div>
-    <div className="grid gap-3 sm:grid-cols-3">
-      <label className="text-xs font-bold text-slate-600">تأمین‌کننده
-        <div className="mt-2"><SearchableSelect value={supplierId} onChange={setSupplierId} options={supplierOptions} placeholder="انتخاب تأمین‌کننده"/></div>
-      </label>
-      <label className="text-xs font-bold text-slate-600">تاریخ سفارش (شمسی)
-        <div className="mt-2"><JalaliTextInput value={orderedOn} onChange={setOrderedOn}/></div>
-      </label>
-      <label className="text-xs font-bold text-slate-600">شماره فاکتور فروشنده (اختیاری)
-        <input value={supplierRef} onChange={(event) => setSupplierRef(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm" placeholder="شماره روی فاکتور خرید"/>
-      </label>
-    </div>
-    <div className="space-y-3">
-      <div className="flex items-center justify-between gap-2"><h4 className="text-xs font-black text-slate-800">اقلام سفارش</h4>
-        <button type="button" onClick={() => setLines((old) => [...old, { material_id: '', location_id: '', quantity: '', unit_cost: '', freight_cost: '0' }])} className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold">+ افزودن ماده اولیه</button>
-      </div>
-      {lines.map((line, index) => <div key={index} className="space-y-3 rounded-xl bg-slate-50 p-3">
-        <div className="flex items-center justify-between"><strong className="text-xs">ردیف {numberFa(index + 1)}</strong><button type="button" disabled={lines.length === 1} onClick={() => setLines((old) => old.filter((_, i) => i !== index))} className="text-xs font-bold text-rose-700 disabled:opacity-40">حذف ردیف</button></div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="text-xs font-bold text-slate-600">ماده اولیه
-            <div className="mt-1.5"><SearchableSelect value={line.material_id} onChange={(value) => updateLine(index, { material_id: value })} options={materialOptions} placeholder="جستجو و انتخاب ماده"/></div>
-          </label>
-          <label className="text-xs font-bold text-slate-600">انبار و محل تحویل
-            <div className="mt-1.5"><SearchableSelect value={line.location_id} onChange={(value) => updateLine(index, { location_id: value })} options={locationOptions} placeholder="محل دقیق دریافت کالا"/></div>
-          </label>
-        </div>
-        <div className="grid gap-2 sm:grid-cols-3">
-          {([
-            ['quantity', 'مقدار خرید'],
-            ['unit_cost', 'قیمت هر واحد'],
-            ['freight_cost', 'هزینه حمل این ردیف'],
-          ] as const).map(([key, label]) => <label key={key} className="text-xs font-bold text-slate-600">{label}
-            <input type="number" min={key === 'quantity' ? '0.0001' : '0'} step="any" value={line[key]} onChange={(event) => updateLine(index, { [key]: event.target.value })} className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm" placeholder={key === 'freight_cost' ? '۰' : 'مبلغ یا مقدار'}/>
-          </label>)}
-        </div>
-        <p className="text-left text-xs font-bold text-slate-600">جمع این ردیف: {moneyDisplay(Number(line.quantity || 0) * Number(line.unit_cost || 0) + Number(line.freight_cost || 0))}</p>
-      </div>)}
-    </div>
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-3">
-      <span className="text-xs text-slate-500">جمع تقریبی سفارش (قبل از تأیید)</span><strong className="text-base">{moneyDisplay(estimatedTotal)}</strong>
-    </div>
-    <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-3">
-      <button disabled={loading} className="rounded-xl bg-slate-950 px-5 py-2.5 text-xs font-bold text-white disabled:opacity-50">{loading ? 'در حال ثبت…' : 'ثبت سفارش خرید'}</button>
-      {message && <span className={`text-xs leading-6 ${ok ? 'text-emerald-700' : 'text-rose-700'}`}>{message}</span>}
-    </div>
-  </form>;
-}
 
 export function InstallmentPlanForm({ invoiceOptions, invoiceId, onInvoiceChange, selectedInvoice, existingInstallments, installmentsLoading, hasExistingCollections, collectionsLoading, expectedAmount }: {
   invoiceOptions: { value: string; label: string }[];
@@ -131,7 +41,7 @@ export function InstallmentPlanForm({ invoiceOptions, invoiceId, onInvoiceChange
     if (installments.some((row) => !row.due_on || !row.amount || Number(row.amount) <= 0)) {
       return setMessage('برای هر قسط، تاریخ شمسی معتبر و مبلغ بیشتر از صفر وارد کن.');
     }
-    const dueDates = installments.map((row) => row.due_on);
+    const dueDates = installments.map((row) => row.due_on).filter((due): due is string => typeof due === 'string');
     if (new Set(dueDates).size !== dueDates.length) return setMessage('تاریخ سررسید اقساط باید با هم متفاوت باشد.');
     if (dueDates.some((due, index) => index > 0 && due < dueDates[index - 1])) return setMessage('سررسید اقساط را از تاریخ زودتر به دیرتر مرتب کن.');
     if (Math.round(total * 100) !== Math.round(expectedAmount * 100)) {
@@ -411,7 +321,7 @@ export function PlatformPayoutScheduleForm({ invoiceOptions, invoiceId, onInvoic
     if (payouts.some((row) => !row.due_on || !row.amount || Number(row.amount) <= 0)) {
       return setMessage('برای هر نوبت واریز، موعد شمسی معتبر و مبلغ بیشتر از صفر وارد کن.');
     }
-    const dueDates = payouts.map((row) => row.due_on);
+    const dueDates = payouts.map((row) => row.due_on).filter((due): due is string => typeof due === 'string');
     if (new Set(dueDates).size !== dueDates.length) return setMessage('موعد نوبت‌های واریز باید با هم متفاوت باشد.');
     if (dueDates.some((due, index) => index > 0 && due < dueDates[index - 1])) return setMessage('موعد واریزها را از تاریخ زودتر به دیرتر مرتب کن.');
     if (Math.round(total * 100) !== Math.round(netExpectedAmount * 100)) {
@@ -637,7 +547,7 @@ export function CollectionReceiptForm({ invoiceOptions, invoiceId, onInvoiceChan
             {existingInstallments.map((row) => {
               const remaining = Math.max(0, Number(row.amount || 0) - Number(row.paid_amount || 0));
               return <option key={String(row.id)} value={String(row.id)} disabled={remaining <= 0}>
-                قسط {numberFa(row.sequence)} · سررسید {isoToJalali(row.due_on) || valueText(row.due_on)} · مانده {moneyDisplay(remaining)}
+                قسط {numberFa(row.sequence)} · سررسید {isoToJalali(row.due_on) || valueText(typeof row.due_on === 'string' ? row.due_on : '')} · مانده {moneyDisplay(remaining)}
               </option>;
             })}
           </select>

@@ -31,6 +31,7 @@ import { Modal } from '../components/ui/Modal';
 import { Card, CardHeader, PageHeader } from '../components/ui/Page';
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States';
 import { mediaUrl, moneyFa } from '../lib/format';
+import { ProductionCostBreakdownEditor, productionCostPayload, type ProductionCostComponent } from '../components/catalog/ProductionCostBreakdownEditor';
 
 type PriceForm = {
   channel_id: number;
@@ -113,6 +114,8 @@ export function ProductDetailPage() {
   const [configOpen, setConfigOpen] = useState(false);
   const [mediaOpen, setMediaOpen] = useState(false);
   const [editVariant, setEditVariant] = useState<ProductVariant | null>(null);
+  const [baseCostOpen, setBaseCostOpen] = useState(false);
+  const [baseCostItems, setBaseCostItems] = useState<ProductionCostComponent[]>([]);
   const [priceVariant, setPriceVariant] = useState<ProductVariant | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [mediaSourceMode, setMediaSourceMode] = useState<'upload' | 'url'>('upload');
@@ -195,6 +198,36 @@ export function ProductDetailPage() {
     setPriceVariant(variant);
     setPriceForm(emptyPriceForm(Number(variant.sale_price)));
   }
+
+  function openBaseCostEditor() {
+    if (!p) return;
+    setBaseCostItems((p.production_cost_items || []).map((item) => ({ ...item })));
+    setBaseCostOpen(true);
+  }
+
+  function openVariantEditor(variant: ProductVariant) {
+    setEditVariant({
+      ...variant,
+      production_cost_items: variant.production_cost_items == null
+        ? null
+        : variant.production_cost_items.map((item) => ({ ...item })),
+    });
+  }
+
+  const saveBaseCost = useMutation({
+    mutationFn: () => catalogApi.updateProduct(productId, { production_cost_items: productionCostPayload(baseCostItems) }),
+    onSuccess: async () => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: ['catalog', 'product', productId] }),
+        client.invalidateQueries({ queryKey: ['catalog', 'products'] }),
+        client.invalidateQueries({ queryKey: ['catalog', 'variant-lookup'] }),
+        client.invalidateQueries({ queryKey: ['catalog', 'product-lookup'] }),
+      ]);
+      toast.success('هزینه اصلی تولید محصول ذخیره شد');
+      setBaseCostOpen(false);
+    },
+    onError: (error) => toast.error('ذخیره هزینه اصلی ناموفق بود', error instanceof Error ? error.message : undefined),
+  });
 
   const saveConfig = useMutation({
     mutationFn: () => catalogApi.setProductAttributes(productId, { selections: selectionPayload }),
@@ -287,6 +320,7 @@ export function ProductDetailPage() {
         ? catalogApi.updateVariant(editVariant.id, {
             sku: editVariant.sku,
             sale_price: Number(editVariant.sale_price),
+            production_cost_items: editVariant.production_cost_items == null ? null : productionCostPayload(editVariant.production_cost_items),
             is_active: editVariant.is_active,
             attribute_value_ids: editVariant.resolved_attributes.map((item) => item.value_id),
           })
@@ -295,6 +329,8 @@ export function ProductDetailPage() {
       await Promise.all([
         client.invalidateQueries({ queryKey: ['catalog', 'product', productId] }),
         client.invalidateQueries({ queryKey: ['catalog', 'variants'] }),
+        client.invalidateQueries({ queryKey: ['catalog', 'variant-lookup'] }),
+        client.invalidateQueries({ queryKey: ['catalog', 'product-lookup'] }),
       ]);
       toast.success('تنوع ویرایش شد');
       setEditVariant(null);
@@ -617,9 +653,19 @@ export function ProductDetailPage() {
           )}
 
           <Card className="p-4 sm:p-5">
-            <CardHeader title="ساختار هزینه تولید" description={p.production_cost_mode==='manual'?'هزینه نهایی به‌صورت دستی ثبت شده است.':'هزینه نهایی از جمع ریزهزینه‌های ثبت‌شده محاسبه می‌شود.'}/>
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-emerald-50 p-4"><div><span className="text-xs font-bold text-emerald-800">هزینه تولید هر واحد</span><p className="mt-1 text-xl font-black text-emerald-900">{moneyFa(p.production_cost||0)}</p></div><span className="rounded-lg bg-white px-3 py-2 text-xs font-bold text-emerald-800">{p.production_cost_mode==='manual'?'ورود دستی':'محاسبه جزءبه‌جزء'}</span></div>
-            {p.production_cost_mode==='components' && <div className="mt-3 divide-y rounded-xl border">{(p.production_cost_items||[]).map((item,index)=><div key={`${item.name}-${index}`} className="flex items-center justify-between gap-3 p-3 text-sm"><span>{item.name}</span><b>{moneyFa(item.amount)}</b></div>)}{!p.production_cost_items?.length&&<p className="p-3 text-xs text-slate-500">ریزهزینه‌ای ثبت نشده است.</p>}</div>}
+            <CardHeader
+              title="هزینه تولید محصول"
+              description="ریز هزینه‌های هر واحد را به‌صورت ردیفی تعریف کنید؛ جمع ردیف‌ها هزینه اصلی تولید را می‌سازد."
+              action={manage ? <Button size="sm" variant="secondary" onClick={openBaseCostEditor}><Pencil className="h-4 w-4" />تعریف ریز هزینه‌ها</Button> : undefined}
+            />
+            <div className="rounded-xl border border-[var(--dario-border)] bg-[var(--dario-surface-2)] p-4">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+                <div><span className="text-xs font-bold text-[var(--dario-text-secondary)]">هزینه اصلی تولید هر واحد</span><p className="mt-1 text-xl font-black text-[var(--dario-text)]">{moneyFa(p.production_cost || 0)}</p></div>
+                <span className="rounded-lg bg-[var(--dario-brand-soft)] px-3 py-2 text-xs font-bold text-[var(--dario-text)]">{p.production_cost_items?.length || 0} ردیف هزینه</span>
+              </div>
+              <div className="space-y-2">{(p.production_cost_items || []).length ? (p.production_cost_items || []).map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--dario-surface)] px-3 py-2 text-xs"><span className="font-semibold text-[var(--dario-text-secondary)]">{item.name} · {Number(item.quantity).toLocaleString('fa-IR')} {item.unit} × {moneyFa(item.unit_price)}</span><b className="text-[var(--dario-text)]">{moneyFa(item.total)}</b></div>) : <p className="text-xs text-[var(--dario-muted)]">هنوز ریز هزینه‌ای تعریف نشده است.</p>}</div>
+            </div>
+            {p.product_type === 'variable' && <p className="mt-3 rounded-xl border border-[var(--dario-info-border)] bg-[var(--dario-info-bg)] p-3 text-xs leading-6 text-[var(--dario-info-text)]">هر تنوع به‌صورت پیش‌فرض از همین ریز هزینه‌ها استفاده می‌کند. اگر هزینه یک تنوع فرق دارد، برای همان تنوع هزینه اختصاصی تعریف کنید؛ ردیف‌های اصلی به‌عنوان الگو کپی می‌شوند و مستقل قابل تغییرند.</p>}
           </Card>
 
           {p.product_type==='simple' && <Card className="p-4 sm:p-5">
@@ -632,8 +678,8 @@ export function ProductDetailPage() {
           </Card>}
           {p.product_type==='variable' && <Card>
             <CardHeader
-              title="تنوع‌ها و قیمت‌ها"
-              description="در موبایل هر تنوع به صورت کارت نمایش داده می‌شود؛ لمس نام تنوع، تصاویر همان مدل را در گالری نشان می‌دهد."
+              title="تنوع‌ها، قیمت‌ها و هزینه‌ها"
+              description="برای هر تنوع می‌توانید قیمت فروش و در صورت نیاز هزینه تولید اختصاصی ثبت کنید؛ در غیر این صورت هزینه اصلی محصول اعمال می‌شود."
             />
 
             {p.variants.length === 0 ? (
@@ -673,6 +719,11 @@ export function ProductDetailPage() {
                             </div>
                           </div>
 
+                          <div className="mt-2 flex items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-emerald-50/60 px-3 py-2">
+                            <span className="text-[10px] font-bold text-emerald-800">هزینه تولید هر واحد</span>
+                            <span className="text-left"><b className="block text-xs text-emerald-900">{moneyFa(variant.production_cost ?? p.production_cost)}</b><small className="text-[10px] text-emerald-700">{variant.production_cost == null ? 'هزینه اصلی محصول' : 'هزینه اختصاصی تنوع'}</small></span>
+                          </div>
+
                           {pricingView && (
                             <div className="mt-3">
                               <p className="mb-2 text-[10px] font-black text-slate-400">قیمت پلتفرم‌ها</p>
@@ -700,7 +751,7 @@ export function ProductDetailPage() {
                                 </Button>
                               )}
                               {manage && (
-                                <Button className="w-full" size="sm" variant="secondary" onClick={() => setEditVariant({ ...variant })}>
+                                <Button className="w-full" size="sm" variant="secondary" onClick={() => openVariantEditor(variant)}>
                                   <Pencil className="h-4 w-4" />
                                   ویرایش
                                 </Button>
@@ -735,6 +786,7 @@ export function ProductDetailPage() {
                         <th className="p-3.5 text-right">تنوع</th>
                         <th className="p-3.5 text-right">SKU</th>
                         <th className="p-3.5 text-right">قیمت پایه</th>
+                        <th className="p-3.5 text-right">هزینه تولید</th>
                         {pricingView && <th className="p-3.5 text-right">قیمت پلتفرم‌ها</th>}
                         <th className="p-3.5 text-center">وضعیت</th>
                         {(manage || pricingManage) && <th className="p-3.5 text-center">عملیات</th>}
@@ -752,6 +804,7 @@ export function ProductDetailPage() {
                             </td>
                             <td className="p-3.5 font-medium text-slate-700" dir="ltr">{variant.sku || '—'}</td>
                             <td className="p-3.5 font-black text-slate-900">{moneyFa(variant.sale_price)}</td>
+                            <td className="p-3.5"><b className="block text-emerald-800">{moneyFa(variant.production_cost ?? p.production_cost)}</b><span className="text-[10px] text-slate-500">{variant.production_cost == null ? 'هزینه اصلی محصول' : 'اختصاصی'}</span></td>
                             {pricingView && (
                               <td className="max-w-[390px] p-3.5">
                                 <div className="flex flex-wrap gap-1.5">
@@ -780,7 +833,7 @@ export function ProductDetailPage() {
                                     </Button>
                                   )}
                                   {manage && (
-                                    <Button size="sm" variant="secondary" onClick={() => setEditVariant({ ...variant })}>
+                                    <Button size="sm" variant="secondary" onClick={() => openVariantEditor(variant)}>
                                       <Pencil className="h-4 w-4" />
                                       ویرایش
                                     </Button>
@@ -1047,7 +1100,20 @@ export function ProductDetailPage() {
         </form>
       </Modal>
 
-      <Modal open={!!editVariant} onClose={() => setEditVariant(null)} title="ویرایش تنوع">
+      <Modal
+        open={baseCostOpen}
+        onClose={() => setBaseCostOpen(false)}
+        title="تعریف ریز هزینه‌های اصلی محصول"
+        description="هزینه مصرف‌شده برای ساخت یک واحد را ردیف‌به‌ردیف وارد کنید. مبلغ نهایی به‌صورت خودکار محاسبه می‌شود."
+        size="xl"
+      >
+        <form onSubmit={(event: FormEvent) => { event.preventDefault(); saveBaseCost.mutate(); }} className="space-y-5">
+          <ProductionCostBreakdownEditor items={baseCostItems} onChange={setBaseCostItems} />
+          <Button className="w-full" loading={saveBaseCost.isPending}><Save className="h-4 w-4" />ذخیره ریز هزینه‌های اصلی</Button>
+        </form>
+      </Modal>
+
+      <Modal open={!!editVariant} onClose={() => setEditVariant(null)} title="ویرایش تنوع" size="xl">
         {editVariant && (
           <form
             onSubmit={(event: FormEvent) => {
@@ -1063,6 +1129,24 @@ export function ProductDetailPage() {
             <Field label="قیمت فروش">
               <Input type="number" min={0} value={Number(editVariant.sale_price)} onChange={(event) => setEditVariant({ ...editVariant, sale_price: Number(event.target.value) })} />
             </Field>
+            <div className="space-y-3 rounded-xl border border-[var(--dario-border)] bg-[var(--dario-surface-2)] p-3">
+              <Switch
+                checked={editVariant.production_cost_items != null}
+                onChange={(enabled) => setEditVariant({
+                  ...editVariant,
+                  production_cost_items: enabled ? (p.production_cost_items || []).map((item) => ({ ...item })) : null,
+                })}
+                label="تعریف ریز هزینه اختصاصی برای این تنوع"
+              />
+              {editVariant.production_cost_items != null ? (
+                <>
+                  <p className="text-xs leading-6 text-[var(--dario-text-secondary)]">ردیف‌های هزینه اصلی برای شروع کپی شده‌اند؛ می‌توانید مقدار مصرف، قیمت یا تعداد ردیف‌ها را فقط برای این تنوع تغییر دهید.</p>
+                  <ProductionCostBreakdownEditor items={editVariant.production_cost_items} onChange={(items) => setEditVariant({ ...editVariant, production_cost_items: items })} />
+                </>
+              ) : (
+                <p className="text-xs leading-6 text-[var(--dario-text-secondary)]">این تنوع از ریز هزینه‌های اصلی محصول استفاده می‌کند: <b>{moneyFa(p.production_cost || 0)}</b></p>
+              )}
+            </div>
             <Switch checked={editVariant.is_active} onChange={(value) => setEditVariant({ ...editVariant, is_active: value })} label="فعال" />
             <Button className="w-full" loading={updateVariant.isPending}>ذخیره</Button>
           </form>

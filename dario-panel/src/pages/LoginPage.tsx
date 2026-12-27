@@ -79,8 +79,8 @@ export function LoginPage() {
       <div className="relative hidden overflow-hidden p-10 text-white lg:flex lg:flex-col lg:justify-between">
         <div className="relative">
           <div className="flex items-center gap-3"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-white text-lg font-black text-slate-950">D</span><div><p className="text-xl font-black">Dario</p><p className="text-xs text-slate-400">Operations Panel</p></div></div>
-          <h1 className="mt-16 max-w-lg text-4xl font-black leading-[1.5]">مدیریت یکپارچه تولید، انبار، کیفیت و گارانتی</h1>
-          <p className="mt-5 max-w-xl text-sm leading-8 text-slate-400">پنل عملیاتی برای کنترل دقیق جریان کالا از تولید تا خروج و خدمات پس از فروش.</p>
+          <h1 className="mt-16 max-w-lg text-4xl font-black leading-[1.5]">مدیریت یکپارچه انبار، کیفیت و گارانتی</h1>
+          <p className="mt-5 max-w-xl text-sm leading-8 text-slate-400">پنل عملیاتی برای کنترل دقیق جریان کالا از ورود به انبار تا خروج و خدمات پس از فروش.</p>
         </div>
         <div className="relative grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border border-white/10 bg-white/5 p-4"><Boxes className="h-5 w-5 text-sky-300" /><p className="mt-3 text-sm font-bold">موجودی و خروج</p><p className="mt-1 text-xs leading-6 text-slate-400">رهگیری سریال، مکان و عملیات انبار</p></div>

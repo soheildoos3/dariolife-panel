@@ -220,7 +220,7 @@ export function SalesReportsPage() {
       ) : report.isLoading ? (
         <LoadingState label="در حال محاسبه گزارش فروش…" />
       ) : report.isError ? (
-        <ErrorState title="دریافت گزارش ناموفق بود" description={report.error instanceof Error ? report.error.message : 'خطای نامشخص'} />
+        <ErrorState error={report.error} />
       ) : data ? (
         <>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
