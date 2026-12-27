@@ -10,8 +10,15 @@ export class ApiError extends Error {
   }
 }
 
-const rawBase = (import.meta.env.VITE_API_BASE || '/api').trim();
-const API_BASE = rawBase.endsWith('/') ? rawBase.slice(0, -1) : rawBase;
+// Production must use the panel's own origin. The Vercel rewrites below
+// proxy /api to the backend, so auth cookies are first-party and are sent on
+// subsequent /auth/me requests. This intentionally ignores stale absolute
+// VITE_API_BASE values that would bypass the proxy and break cookie auth.
+const configuredBase = (import.meta.env.VITE_API_BASE || '/api').trim();
+const normalizedConfiguredBase = configuredBase.endsWith('/')
+  ? configuredBase.slice(0, -1)
+  : configuredBase;
+const API_BASE = import.meta.env.PROD ? '/api' : normalizedConfiguredBase;
 
 function errorMessage(data: unknown, status?: number): string {
   const suffix = status ? ` (HTTP ${status})` : '';

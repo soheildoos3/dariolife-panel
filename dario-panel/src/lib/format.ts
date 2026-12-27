@@ -76,16 +76,35 @@ export function nullableNumber(value: string) {
 }
 
 export function mediaUrl(path: string) {
-  if (/^https?:\/\//i.test(path)) return path;
+  if (!path) return path;
+
+  if (/^https?:\/\//i.test(path)) {
+    // Older records may contain absolute URLs to the backend. Convert those
+    // to same-origin paths so the /media Vercel rewrite can proxy them too.
+    if (import.meta.env.PROD) {
+      try {
+        const url = new URL(path);
+        if (url.hostname === 'dariolife-panel-i7uy.vercel.app') {
+          return `${url.pathname}${url.search}${url.hash}`;
+        }
+      } catch {
+        // Preserve malformed/opaque URLs as-is; the browser will report them.
+      }
+    }
+    return path;
+  }
+
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  if (import.meta.env.PROD) return normalizedPath;
 
   const explicitOrigin = (import.meta.env.VITE_BACKEND_ORIGIN || '').replace(/\/$/, '');
-  if (explicitOrigin) return `${explicitOrigin}${path.startsWith('/') ? '' : '/'}${path}`;
+  if (explicitOrigin) return `${explicitOrigin}${normalizedPath}`;
 
   const apiBase = (import.meta.env.VITE_API_BASE || '/api').trim();
   if (/^https?:\/\//i.test(apiBase)) {
     const url = new URL(apiBase);
-    return `${url.origin}${path.startsWith('/') ? '' : '/'}${path}`;
+    return `${url.origin}${normalizedPath}`;
   }
 
-  return path;
+  return normalizedPath;
 }
