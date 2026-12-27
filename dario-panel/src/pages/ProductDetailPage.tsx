@@ -31,7 +31,7 @@ import { Modal } from '../components/ui/Modal';
 import { Card, CardHeader, PageHeader } from '../components/ui/Page';
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/States';
 import { mediaUrl, moneyFa } from '../lib/format';
-import { ProductionCostBreakdownEditor, productionCostPayload, type ProductionCostComponent } from '../components/catalog/ProductionCostBreakdownEditor';
+import { ProductionCostBreakdownEditor, productionCostLineAmount, productionCostPayload, toEditableProductionCostItems, type ProductionCostComponent } from '../components/catalog/ProductionCostBreakdownEditor';
 
 type PriceForm = {
   channel_id: number;
@@ -201,7 +201,7 @@ export function ProductDetailPage() {
 
   function openBaseCostEditor() {
     if (!p) return;
-    setBaseCostItems((p.production_cost_items || []).map((item) => ({ ...item })));
+    setBaseCostItems(toEditableProductionCostItems(p.production_cost_items || []));
     setBaseCostOpen(true);
   }
 
@@ -210,7 +210,7 @@ export function ProductDetailPage() {
       ...variant,
       production_cost_items: variant.production_cost_items == null
         ? null
-        : variant.production_cost_items.map((item) => ({ ...item })),
+        : toEditableProductionCostItems(variant.production_cost_items),
     });
   }
 
@@ -655,7 +655,7 @@ export function ProductDetailPage() {
           <Card className="p-4 sm:p-5">
             <CardHeader
               title="هزینه تولید محصول"
-              description="ریز هزینه‌های هر واحد را به‌صورت ردیفی تعریف کنید؛ جمع ردیف‌ها هزینه اصلی تولید را می‌سازد."
+              description="نام و قیمت هر هزینه را جداگانه ثبت کنید؛ جمع قیمت‌ها هزینه اصلی تولید هر واحد را می‌سازد."
               action={manage ? <Button size="sm" variant="secondary" onClick={openBaseCostEditor}><Pencil className="h-4 w-4" />تعریف ریز هزینه‌ها</Button> : undefined}
             />
             <div className="rounded-xl border border-[var(--dario-border)] bg-[var(--dario-surface-2)] p-4">
@@ -663,7 +663,7 @@ export function ProductDetailPage() {
                 <div><span className="text-xs font-bold text-[var(--dario-text-secondary)]">هزینه اصلی تولید هر واحد</span><p className="mt-1 text-xl font-black text-[var(--dario-text)]">{moneyFa(p.production_cost || 0)}</p></div>
                 <span className="rounded-lg bg-[var(--dario-brand-soft)] px-3 py-2 text-xs font-bold text-[var(--dario-text)]">{p.production_cost_items?.length || 0} ردیف هزینه</span>
               </div>
-              <div className="space-y-2">{(p.production_cost_items || []).length ? (p.production_cost_items || []).map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--dario-surface)] px-3 py-2 text-xs"><span className="font-semibold text-[var(--dario-text-secondary)]">{item.name} · {Number(item.quantity).toLocaleString('fa-IR')} {item.unit} × {moneyFa(item.unit_price)}</span><b className="text-[var(--dario-text)]">{moneyFa(item.total)}</b></div>) : <p className="text-xs text-[var(--dario-muted)]">هنوز ریز هزینه‌ای تعریف نشده است.</p>}</div>
+              <div className="space-y-2">{(p.production_cost_items || []).length ? (p.production_cost_items || []).map((item) => <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--dario-surface)] px-3 py-2 text-xs"><span className="font-semibold text-[var(--dario-text-secondary)]">{item.name}</span><b className="text-[var(--dario-text)]">{moneyFa(productionCostLineAmount(item))}</b></div>) : <p className="text-xs text-[var(--dario-muted)]">هنوز ریز هزینه‌ای تعریف نشده است.</p>}</div>
             </div>
             {p.product_type === 'variable' && <p className="mt-3 rounded-xl border border-[var(--dario-info-border)] bg-[var(--dario-info-bg)] p-3 text-xs leading-6 text-[var(--dario-info-text)]">هر تنوع به‌صورت پیش‌فرض از همین ریز هزینه‌ها استفاده می‌کند. اگر هزینه یک تنوع فرق دارد، برای همان تنوع هزینه اختصاصی تعریف کنید؛ ردیف‌های اصلی به‌عنوان الگو کپی می‌شوند و مستقل قابل تغییرند.</p>}
           </Card>
@@ -1104,7 +1104,7 @@ export function ProductDetailPage() {
         open={baseCostOpen}
         onClose={() => setBaseCostOpen(false)}
         title="تعریف ریز هزینه‌های اصلی محصول"
-        description="هزینه مصرف‌شده برای ساخت یک واحد را ردیف‌به‌ردیف وارد کنید. مبلغ نهایی به‌صورت خودکار محاسبه می‌شود."
+        description="برای هر ردیف فقط نام هزینه و قیمت نهایی آن را وارد کنید. جمع ردیف‌ها به‌صورت خودکار محاسبه می‌شود."
         size="xl"
       >
         <form onSubmit={(event: FormEvent) => { event.preventDefault(); saveBaseCost.mutate(); }} className="space-y-5">
@@ -1134,13 +1134,13 @@ export function ProductDetailPage() {
                 checked={editVariant.production_cost_items != null}
                 onChange={(enabled) => setEditVariant({
                   ...editVariant,
-                  production_cost_items: enabled ? (p.production_cost_items || []).map((item) => ({ ...item })) : null,
+                  production_cost_items: enabled ? toEditableProductionCostItems(p.production_cost_items || []) : null,
                 })}
                 label="تعریف ریز هزینه اختصاصی برای این تنوع"
               />
               {editVariant.production_cost_items != null ? (
                 <>
-                  <p className="text-xs leading-6 text-[var(--dario-text-secondary)]">ردیف‌های هزینه اصلی برای شروع کپی شده‌اند؛ می‌توانید مقدار مصرف، قیمت یا تعداد ردیف‌ها را فقط برای این تنوع تغییر دهید.</p>
+                  <p className="text-xs leading-6 text-[var(--dario-text-secondary)]">ردیف‌های هزینه اصلی برای شروع کپی شده‌اند؛ می‌توانید نام و قیمت هر هزینه را فقط برای این تنوع تغییر دهید.</p>
                   <ProductionCostBreakdownEditor items={editVariant.production_cost_items} onChange={(items) => setEditVariant({ ...editVariant, production_cost_items: items })} />
                 </>
               ) : (

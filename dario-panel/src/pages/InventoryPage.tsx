@@ -21,7 +21,7 @@ import { Tabs } from '../components/ui/Tabs';
 import { TableSearch } from '../components/ui/TableSearch';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { dateTimeFa, exactDateTimeFa, moneyFa, nullableNumber, numberFa, toIsoOrNull } from '../lib/format';
-import { ProductionCostBreakdownEditor, ProductionCostBreakdownSummary, productionCostPayload, productionCostTotal, type ProductionCostComponent } from '../components/catalog/ProductionCostBreakdownEditor';
+import { ProductionCostBreakdownEditor, ProductionCostBreakdownSummary, productionCostPayload, productionCostTotal, toEditableProductionCostItems, type ProductionCostComponent } from '../components/catalog/ProductionCostBreakdownEditor';
 import { labels } from '../lib/labels';
 import { useAuth } from '../auth/AuthProvider';
 
@@ -299,7 +299,7 @@ function InventoryModals({modal,close,selectedItem,selectedDefault}:{modal:Modal
   const correctionItems=useQuery({queryKey:['inventory','product-identity-correction','eligible',correction.source_variant_id],queryFn:()=>inventoryApi.correctionEligibleItems(correction.source_variant_id),enabled:modal==='correction'&&correction.source_variant_id>0});
   useEffect(()=>{ if(modal==='editItem'&&selectedItem) setEditItem({serial_number:selectedItem.serial_number}); },[modal,selectedItem]);
   useEffect(()=>{ if(modal==='item'){setItem({variant_id:0,serial_number:null,location_id:null,warehouse_id:null,received_at:null,warranty_type:null,warranty_months:null,warranty_provider:null});setItemCount(1);setItemCostItems([]);setItemCostOverride(false);setItemReceivedAt(currentTehranDateTime());setItemDateValid(true);} if(modal==='movement'){setMovementDateTime(currentTehranDateTime());setMovementDateValid(true);} },[modal]);
-  useEffect(()=>{ if(modal==='item'&&item.variant_id>0){setItemCostItems(effectiveCatalogCostItems.map(row=>({...row})));setItemCostOverride(false);} },[modal,costSelectionKey]);
+  useEffect(()=>{ if(modal==='item'&&item.variant_id>0){setItemCostItems(toEditableProductionCostItems(effectiveCatalogCostItems));setItemCostOverride(false);} },[modal,costSelectionKey]);
   useEffect(()=>{ if(modal==='editDefault'&&selectedDefault) setEditDef({variant_id:selectedDefault.variant_id,location_id:selectedDefault.location_id,priority:selectedDefault.priority,is_primary:selectedDefault.is_primary}); },[modal,selectedDefault]);
   useEffect(()=>{if(modal==='correction'){setCorrection({source_product_id:0,source_variant_id:0,target_product_id:0,target_variant_id:0,reason:''});setCorrectionSelected([]);setCorrectionSearch('');setCorrectionConfirmed(false);}},[modal]);
   const invalidate=async()=>{await Promise.all([client.invalidateQueries({queryKey:['inventory']}),client.invalidateQueries({queryKey:['warehouses']})]);};
@@ -374,7 +374,7 @@ function InventoryModals({modal,close,selectedItem,selectedDefault}:{modal:Modal
       {item.variant_id>0&&<section className="space-y-3 rounded-2xl border border-[var(--dario-border)] bg-[var(--dario-surface-2)] p-4">
         <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-sm font-black text-[var(--dario-text)]">بهای تولید این واحد فیزیکی</p><p className="mt-1 text-[11px] leading-5 text-[var(--dario-muted)]">به‌صورت پیش‌فرض از کاتالوگ گرفته می‌شود و هنگام ثبت برای همیشه روی واحد ذخیره خواهد شد.</p></div><b className="text-lg font-black text-[var(--dario-text)]">{moneyFa(itemCostOverride?productionCostTotal(itemCostItems):effectiveCatalogCostTotal)}</b></div>
         {!itemCostOverride&&<ProductionCostBreakdownSummary items={effectiveCatalogCostItems} total={effectiveCatalogCostTotal}/>}
-        <Switch checked={itemCostOverride} disabled={costLoading} onChange={enabled=>{setItemCostOverride(enabled);if(enabled)setItemCostItems(effectiveCatalogCostItems.map(row=>({...row})));}} label={costLoading?"در حال دریافت هزینه پیش‌فرض محصول…":"تغییر ریز هزینه فقط برای همین ثبت واحد فیزیکی"}/>
+        <Switch checked={itemCostOverride} disabled={costLoading} onChange={enabled=>{setItemCostOverride(enabled);if(enabled)setItemCostItems(toEditableProductionCostItems(effectiveCatalogCostItems));}} label={costLoading?"در حال دریافت هزینه پیش‌فرض محصول…":"تغییر ریز هزینه فقط برای همین ثبت واحد فیزیکی"}/>
         {itemCostOverride&&<ProductionCostBreakdownEditor items={itemCostItems} onChange={setItemCostItems}/>}
         <p className="text-[10px] leading-5 text-[var(--dario-muted)]">تغییر بعدی هزینه در کاتالوگ روی این واحد یا سوابق قبلی اثر نمی‌گذارد. در ثبت چندتایی، همین بهای هر واحد برای تمام واحدهای این نوبت ذخیره می‌شود.</p>
       </section>}
