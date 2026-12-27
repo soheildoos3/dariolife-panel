@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://dariolife-panel-i7uy.vercel.app/api/:path*"
+    },
+    {
+      "source": "/media/:path*",
+      "destination": "https://dariolife-panel-i7uy.vercel.app/media/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
