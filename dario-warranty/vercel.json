@@ -1,8 +1,40 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://dariolife-panel-i7uy.vercel.app/api/:path*"
+    },
+    {
+      "source": "/media/:path*",
+      "destination": "https://dariolife-panel-i7uy.vercel.app/media/:path*"
+    },
+    {
+      "source": "/q/:path*",
+      "destination": "https://dariolife-panel-i7uy.vercel.app/q/:path*"
+    },
     {
       "source": "/(.*)",
       "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/api/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store, no-cache, must-revalidate, proxy-revalidate"
+        },
+        {
+          "key": "Pragma",
+          "value": "no-cache"
+        },
+        {
+          "key": "Expires",
+          "value": "0"
+        }
+      ]
     }
   ]
 }

@@ -65,6 +65,21 @@ const faDate = (value: string | null) => value
 const faNumber = (value: number) => new Intl.NumberFormat('fa-IR').format(value);
 const mediaUrl = (value: string) => /^https?:\/\//i.test(value) ? value : `${apiOrigin}${value.startsWith('/') ? '' : '/'}${value}`;
 
+// Serial labels may be entered from a Persian/Arabic keyboard or pasted from a QR label.
+// Normalize digits, invisible direction marks, spaces, and common Unicode hyphens before lookup.
+function normalizeSerial(value: string): string {
+  const persianDigits = '۰۱۲۳۴۵۶۷۸۹';
+  const arabicDigits = '٠١٢٣٤٥٦٧٨٩';
+  return value
+    .replace(/[۰-۹]/g, (digit) => String(persianDigits.indexOf(digit)))
+    .replace(/[٠-٩]/g, (digit) => String(arabicDigits.indexOf(digit)))
+    .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '')
+    .replace(/[‐‑‒–—−]/g, '-')
+    .replace(/\s+/g, '')
+    .trim()
+    .toUpperCase();
+}
+
 function csrf() {
   return document.cookie.split('; ').find((item) => item.startsWith('dario_csrf='))?.split('=')[1] || '';
 }
@@ -87,13 +102,17 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   }
 
   const contentType = response.headers.get('content-type') || '';
-  const body = contentType.includes('application/json')
+  const isJson = contentType.toLowerCase().includes('application/json');
+  const body = isJson
     ? await response.json().catch(() => null)
     : await response.text().catch(() => '');
   if (!response.ok) {
     const detail = body && typeof body === 'object' && 'detail' in body ? (body as { detail?: unknown }).detail : body;
     const message = typeof detail === 'string' && detail.trim() ? detail : response.status === 404 ? 'اطلاعات این محصول پیدا نشد.' : 'درخواست توسط سامانه پذیرفته نشد.';
     throw new RequestError(message, response.status);
+  }
+  if (!isJson || body === null) {
+    throw new RequestError('پاسخ معتبر از سرویس استعلام دریافت نشد. مسیر اتصال API در تنظیمات انتشار را بررسی کنید.', response.status || 502);
   }
   return body as T;
 }
@@ -135,7 +154,11 @@ function WarrantyScreen() {
     setReservationId(null);
     setChannels([]);
     try {
-      const publicData = await request<WarrantyData>(`/api/public/warranty/${encodeURIComponent(serial)}`);
+      const normalizedSerial = normalizeSerial(serial);
+      const publicData = await request<WarrantyData>(`/api/public/warranty/${encodeURIComponent(normalizedSerial)}`);
+      if (!publicData || typeof publicData !== 'object' || !('serial' in publicData) || !('product_name' in publicData)) {
+        throw new RequestError('اطلاعات دریافتی برای این سریال معتبر نیست.', 502);
+      }
       setData(publicData);
       setSlide(0);
 
@@ -440,12 +463,18 @@ function Shell({ children }: { children: ReactNode }) {
 function LookupPage() {
   const navigate = useNavigate();
   const [serial, setSerial] = useState('');
+  const [error, setError] = useState('');
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    const value = serial.trim();
-    if (value) navigate(`/warranty/${encodeURIComponent(value)}`);
+    const value = normalizeSerial(serial);
+    if (!value) {
+      setError('لطفاً سریال درج‌شده روی برچسب محصول را وارد کنید.');
+      return;
+    }
+    setError('');
+    navigate(`/warranty/${encodeURIComponent(value)}`);
   };
-  return <Shell><div className="lookup"><div className="lookup-mark">D</div><p className="eyebrow">DARIO PRODUCT</p><h1>استعلام محصول و گارانتی</h1><p>سریال درج‌شده روی QR محصول را وارد کنید.</p><form onSubmit={submit}><label>سریال محصول<input dir="ltr" value={serial} onChange={(event) => setSerial(event.target.value)} placeholder="مثال: DARIO-..." autoFocus /></label><button disabled={!serial.trim()}>مشاهده اطلاعات</button></form></div></Shell>;
+  return <Shell><div className="lookup"><div className="lookup-mark">D</div><p className="eyebrow">DARIO PRODUCT</p><h1>استعلام محصول و گارانتی</h1><p>سریال درج‌شده روی QR محصول را وارد کنید.</p><form onSubmit={submit}><label>سریال محصول<input dir="ltr" value={serial} onChange={(event) => { setSerial(event.target.value); if (error) setError(''); }} placeholder="مثال: 2026-12-17-000002-8" autoFocus autoComplete="off" spellCheck={false} /></label>{error && <div className="feedback error-feedback" role="alert">{error}</div>}<button disabled={!serial.trim()}>مشاهده اطلاعات</button></form><small className="lookup-hint">می‌توانید سریال را تایپ کنید یا مستقیماً از روی برچسب کپی کنید. اعداد فارسی و عربی نیز پشتیبانی می‌شوند.</small></div></Shell>;
 }
 
 export default function App() {
